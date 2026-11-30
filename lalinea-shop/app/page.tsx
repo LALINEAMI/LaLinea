@@ -4081,6 +4081,182 @@ onClick={apriRicercaCatalogo}
   </div>
 </div>
 {/* PRODOTTI PREMIUM FILTRED */}
+{/* PREMIUM FILTRED - HUBBA BUBBA KUSH 120U */}
+{(() => {
+  const finePromo = Date.parse("2026-12-04T00:00:00+01:00");
+  const idBase = 261_130_000;
+  type FormatoHubba = { grammi: number; listino: number; promo?: number };
+  const formati: FormatoHubba[] = [
+    { grammi: 5,    listino: 45,  promo: 30 },
+    { grammi: 10,   listino: 75 },
+    { grammi: 25,   listino: 170 },
+    { grammi: 50,   listino: 290 },
+    { grammi: 100,  listino: 450, promo: 380 },
+    { grammi: 500,  listino: 2000 },
+    { grammi: 1000, listino: 3400 },
+  ];
+  const offerte = formati.filter((f) => f.promo !== undefined);
+  const prezzoAlMomento = (f: FormatoHubba, ora: number) =>
+    ora < finePromo ? (f.promo ?? f.listino) : f.listino;
+
+  const listinoDaRipristinare = (riga: { id: number | string; prezzo: number }) =>
+    offerte.find((f) => idBase + f.grammi === riga.id && f.promo === riga.prezzo)?.listino;
+
+  // Il timer resta attivo anche quando il cliente cambia categoria.
+  let scollega: (() => void) | undefined;
+  function collegaPromo(blocco: HTMLDivElement | null) {
+    scollega?.();
+    if (!blocco) return;
+    const contenitore = blocco;
+    let timer: number | undefined;
+
+    function aggiorna() {
+      window.clearTimeout(timer);
+      const ora = Date.now();
+      const residuo = finePromo - ora;
+      const avviso = contenitore.querySelector<HTMLElement>("[data-hubba-avviso]");
+      if (avviso) avviso.hidden = residuo <= 0;
+
+      for (const f of offerte) {
+        const etichetta = contenitore.querySelector<HTMLElement>(
+          `[data-hubba-prezzo="${f.grammi}"]`
+        );
+        if (etichetta) etichetta.textContent = `${prezzoAlMomento(f, ora)} â¬`;
+      }
+
+      if (residuo > 0) {
+        timer = window.setTimeout(aggiorna, Math.min(residuo, 2_147_483_647));
+      } else if (carrello.some((riga) => listinoDaRipristinare(riga) !== undefined)) {
+        setCarrello((righe) => righe.map((riga) => {
+          const listino = listinoDaRipristinare(riga);
+          return listino === undefined ? riga : { ...riga, prezzo: listino };
+        }));
+      }
+    }
+
+    window.addEventListener("pageshow", aggiorna);
+    document.addEventListener("visibilitychange", aggiorna);
+    scollega = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", aggiorna);
+      document.removeEventListener("visibilitychange", aggiorna);
+    };
+    aggiorna();
+  }
+
+  return (
+    <div ref={collegaPromo} hidden={categoriaAttiva !== "Premium Filtred"}>
+      {categoriaAttiva === "Premium Filtred" && (
+        <div
+          id="hubba-bubba-kush-120u"
+          className="mt-10 rounded-3xl border border-yellow-300/70 bg-black/85 p-4 shadow-[0_0_28px_rgba(250,204,21,0.16)] sm:p-5"
+        >
+          <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">
+            Premium Filtred
+          </p>
+          <h3 className="mt-2 text-3xl font-black uppercase text-white">
+            ð¬ðð HUBBA BUBBA KUSH ðºð¸
+          </h3>
+          <BannerEsaurito stato="disponibile" />
+
+          <div className="mt-6 space-y-3">
+            <InfoRiga etichetta="ð¸ï¸ FILTRO">ð²ð¦ FILTRED 120u Â· Premium by Zaza ð²ð¦</InfoRiga>
+            <InfoRiga etichetta="ð§¬ GENETICA">
+              Classica Â· Fudo Ã Bubba Kush. Moderna Â· Gelato 41 Ã Jealousy #9.
+            </InfoRiga>
+            <InfoRiga etichetta="ð§âð¾ PROPRIETARIO">
+              Jinxproof Genetics per la classica Â· Michigrown per il cut moderno.
+            </InfoRiga>
+            <InfoRiga etichetta="ð½ï¸ GUSTO">
+              Gomma da masticare dolce, uva matura, anguria e albicocca, con un fondo terroso e speziato di Kush.
+            </InfoRiga>
+            <InfoRiga etichetta="ð/ðº BILANCIAMENTO">80% Indica / 20% Sativa</InfoRiga>
+            <InfoRiga etichetta="ð«  EFFETTI DESCRITTI">
+              Leggera euforia e socievolezza iniziali, seguite da un profondo rilassamento fisico e muscolare.
+            </InfoRiga>
+            <InfoRiga etichetta="ð§ TERPENI DOMINANTI">
+              Mircene Â· Beta-cariofillene Â· Limonene.
+            </InfoRiga>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start">
+            <video
+              src="/products/premium-filtred/hubba1.mp4"
+              poster="/products/premium-filtred/hubba1.jpg"
+              autoPlay muted loop playsInline preload="metadata"
+              aria-label="Video Hubba Bubba Kush 120u"
+              className="aspect-video w-full flex-shrink-0 rounded-2xl border border-yellow-300/50 object-cover shadow-[0_0_18px_rgba(250,204,21,0.16)] sm:aspect-square sm:w-1/4"
+            />
+            <div className="grid flex-1 grid-cols-2 gap-3 md:grid-cols-3">
+              {[1, 3, 4, 5, 6, 7].map((numero, indice) => (
+                <img
+                  key={numero}
+                  src={`/products/premium-filtred/hubba${numero}.jpg`}
+                  alt={`Hubba Bubba Kush 120u Â· foto ${indice + 1} di 6`}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover shadow-[0_0_12px_rgba(250,204,21,0.10)]"
+                />
+              ))}
+            </div>
+          </div>
+
+          <div hidden data-hubba-avviso className="mt-6 rounded-2xl border border-lime-400 bg-lime-950/70 p-3 text-center">
+            <p className="font-black uppercase text-lime-300">ð¥ Promo fino a giovedÃ¬ 3 dicembre a mezzanotte</p>
+            <p className="mt-1 font-bold text-white">
+              {offerte.map((f) => `${f.grammi} g a ${f.promo} â¬`).join(" Â· ")}
+            </p>
+            <p className="mt-1 text-sm text-lime-100">
+              Dal 4 dicembre anche nel carrello Â· {offerte.map((f) => `${f.grammi} g a ${f.listino} â¬`).join(" Â· ")}.
+            </p>
+          </div>
+
+          <p className="mb-3 mt-6 font-bold uppercase text-white">Seleziona quantitÃ </p>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {formati.map((f) => {
+              const id = idBase + f.grammi;
+              const formato = f.grammi === 1000 ? "1K" : `${f.grammi}G`;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    const prezzo = prezzoAlMomento(f, Date.now());
+                    setCarrello((prev) => {
+                      if (prev.some((riga) => riga.id === id)) {
+                        return prev.map((riga) =>
+                          riga.id === id ? { ...riga, prezzo, quantita: riga.quantita + 1 } : riga
+                        );
+                      }
+                      return [...prev, {
+                        id, nome: `Hubba Bubba Kush 120u ${formato}`, prezzo, quantita: 1,
+                      }];
+                    });
+                  }}
+                  className="rounded-xl border border-yellow-300 bg-zinc-950 px-4 py-4 text-center shadow-[0_0_14px_rgba(250,204,21,0.16)]"
+                >
+                  <span className="block text-xl font-black text-white">{formato}</span>
+                  <span
+                    data-hubba-prezzo={f.promo !== undefined ? f.grammi : undefined}
+                    className="mt-3 block text-xl font-black lalinea-price-neon"
+                  >
+                    {`${f.listino} â¬`}
+                  </span>
+                  <span className="mt-2 block text-xs font-black uppercase text-white">Aggiungi al carrello</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="mt-4 text-sm font-bold uppercase text-zinc-400">
+            Per quantitÃ  maggiori, contattare in privato. Nella sezione Contatti troverete tutte le info.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+})()}
+
 {/* PREMIUM FILTRED - SWEDISH FISH PANCAKE 73U */}
 {categoriaAttiva === "Premium Filtred" && (
   <div
