@@ -4121,7 +4121,7 @@ onClick={apriRicercaCatalogo}
         const etichetta = contenitore.querySelector<HTMLElement>(
           `[data-hubba-prezzo="${f.grammi}"]`
         );
-        if (etichetta) etichetta.textContent = `${prezzoAlMomento(f, ora)} â¬`;
+        if (etichetta) etichetta.textContent = `${prezzoAlMomento(f, ora)} €`;
       }
 
       if (residuo > 0) {
@@ -4204,7 +4204,7 @@ onClick={apriRicercaCatalogo}
           <div hidden data-hubba-avviso className="mt-6 rounded-2xl border border-lime-400 bg-lime-950/70 p-3 text-center">
             <p className="font-black uppercase text-lime-300">ð¥ Promo fino a giovedÃ¬ 3 dicembre a mezzanotte</p>
             <p className="mt-1 font-bold text-white">
-              {offerte.map((f) => `${f.grammi} g a ${f.promo} â¬`).join(" Â· ")}
+              {offerte.map((f) => `${f.grammi} g a ${f.promo} €`).join(" Â· ")}
             </p>
             <p className="mt-1 text-sm text-lime-100">
               Dal 4 dicembre anche nel carrello Â· {offerte.map((f) => `${f.grammi} g a ${f.listino} â¬`).join(" Â· ")}.
