@@ -8505,6 +8505,185 @@ onClick={apriRicercaCatalogo}
     </div>
   </div>
 )}
+{/* DRY WORK & MOUSSE - BANANA PUNCH */}
+{(() => {
+  const finePromo = Date.parse("2026-12-03T00:00:00+01:00");
+  const idBase = 261_201_300;
+  const lancio = { grammi: 20, prezzo: 100 };
+
+  const formati = [
+    { grammi: 5, prezzo: 30 },
+    { grammi: 10, prezzo: 70 },
+    lancio,
+    { grammi: 25, prezzo: 165 },
+    { grammi: 50, prezzo: 290 },
+    { grammi: 100, prezzo: 380 },
+    { grammi: 500, prezzo: 1600 },
+    { grammi: 1000, prezzo: 2700 },
+  ];
+
+  const dettagli = [
+    ["TIPOLOGIA", "SEMYDRYWORK"],
+    ["\u{1F9EC} GENETICA", "Banana OG \u00D7 Purple Punch"],
+    ["\u{1F9D1}\u200D\u{1F33E} PROPRIETARIO", "Symbiotic Genetics"],
+    ["\u{1F37D}\uFE0F GUSTO", "Banana matura dolce, ananas tropicale, frutti di bosco e uva con leggere note agrumate e terrose."],
+    ["\u{1F6CC}/\u{1F57A} BILANCIAMENTO", "Ibrido bilanciato a leggera dominanza Indica (55% Indica / 45% Sativa)."],
+    ["\u{1FAE0} EFFETTI DESCRITTI", 'Salita graduale ("creeper") con euforia mentale felice e creativa, seguita da un profondo rilassamento fisico distensivo.'],
+    ["\u{1F9C3} TERPENI DOMINANTI", "Limonene, Beta-Cariofillene, Mircene (con note di Pinene)."],
+  ];
+
+  const formato = (g: number) => g === 1000 ? "1KG" : g + "G";
+  const rigaLancio = (r: { id: string | number }) =>
+    Number(r.id) === idBase + lancio.grammi;
+
+  function aggiungi(grammi: number, prezzo: number) {
+    if (grammi === lancio.grammi && Date.now() >= finePromo) return;
+
+    const id = idBase + grammi;
+    setCarrello(righe => {
+      if (righe.some(r => Number(r.id) === id)) {
+        return righe.map(r =>
+          Number(r.id) === id
+            ? { ...r, prezzo, quantita: r.quantita + 1 }
+            : r
+        );
+      }
+
+      return [...righe, {
+        id,
+        nome: "BANANA PUNCH " + formato(grammi),
+        prezzo,
+        quantita: 1,
+      }];
+    });
+  }
+
+  let scollega: (() => void) | undefined;
+
+  function collegaPromo(nodo: HTMLDivElement | null) {
+    scollega?.();
+    scollega = undefined;
+    if (!nodo) return;
+
+    const scheda = nodo;
+    let timer: number | undefined;
+
+    function aggiorna() {
+      window.clearTimeout(timer);
+      const residuo = finePromo - Date.now();
+
+      scheda.querySelectorAll<HTMLElement>("[data-banana-lancio]").forEach(el => {
+        el.hidden = residuo <= 0;
+      });
+
+      if (residuo > 0) {
+        timer = window.setTimeout(aggiorna, Math.min(residuo, 2_147_483_647));
+      } else if (carrello.some(rigaLancio)) {
+        setCarrello(righe => righe.filter(r => !rigaLancio(r)));
+      }
+    }
+
+    window.addEventListener("pageshow", aggiorna);
+    document.addEventListener("visibilitychange", aggiorna);
+    scollega = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", aggiorna);
+      document.removeEventListener("visibilitychange", aggiorna);
+    };
+    aggiorna();
+  }
+
+  if (categoriaAttiva !== "Dry Work") {
+    return <div hidden ref={collegaPromo} />;
+  }
+
+  return (
+    <div
+      id="banana-punch"
+      ref={collegaPromo}
+      className="mt-8 rounded-3xl border border-yellow-300/80 bg-black/85 p-4 shadow-lg"
+    >
+      <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">
+        Dry Work &amp; Mousse
+      </p>
+      <h3 className="mt-2 text-3xl font-black uppercase text-white">
+        &#x1F34C;&#x1F34D; BANANA PUNCH &#x1F94A;
+      </h3>
+      <BannerEsaurito stato="disponibile" />
+
+      <div
+        hidden
+        data-banana-lancio
+        className="mt-4 rounded-2xl border border-lime-400 bg-lime-950/70 p-4 text-center"
+      >
+        <p className="font-black uppercase text-lime-300">
+          &#x1F680; PROMO LANCIO &#x1F680;
+        </p>
+        <p className="mt-1 text-2xl font-black text-white">
+          {lancio.grammi} G A {lancio.prezzo}&nbsp;&euro;
+        </p>
+        <p className="mt-1 text-sm text-white">
+          Fino alle 23:59 di mercoled&igrave; 2 dicembre. Consegna a parte.
+        </p>
+      </div>
+
+      <div className="mt-6 space-y-3">
+        {dettagli.map(([etichetta, testo]) => (
+          <InfoRiga key={etichetta} etichetta={etichetta}>{testo}</InfoRiga>
+        ))}
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <video
+          src="/products/Dry%20work/banawork1.mp4"
+          poster="/products/Dry%20work/banawork1.jpg"
+          autoPlay muted loop playsInline controls preload="metadata"
+          aria-label="Video Banana Punch"
+          className="aspect-video w-full rounded-2xl border border-yellow-300/50 bg-black object-contain"
+        />
+        <img
+          src="/products/Dry%20work/banawork1.jpg"
+          alt="Confezioni di Banana Punch"
+          loading="lazy"
+          decoding="async"
+          className="aspect-video w-full rounded-2xl border border-yellow-300/50 bg-black object-contain"
+        />
+      </div>
+
+      <p className="mb-3 mt-6 font-bold uppercase text-white">Seleziona quantit&agrave;</p>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {formati.map(({ grammi, prezzo }) => (
+          <button
+            key={grammi}
+            type="button"
+            onClick={() => aggiungi(grammi, prezzo)}
+            hidden={grammi === lancio.grammi}
+            data-banana-lancio={grammi === lancio.grammi ? "" : undefined}
+            className="rounded-2xl border border-yellow-300 bg-zinc-950 px-3 py-4 text-center"
+          >
+            <span className="block text-xl font-black text-white">{formato(grammi)}</span>
+            {grammi === lancio.grammi && (
+              <span className="mt-1 block text-xs font-black uppercase text-lime-300">
+                Promo lancio
+              </span>
+            )}
+            <span className="lalinea-price-neon mt-3 block text-xl font-black">
+              {prezzo}&nbsp;&euro;
+            </span>
+            <span className="mt-2 block text-xs font-black uppercase text-white">
+              Aggiungi al carrello
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <p className="mt-4 text-sm font-bold uppercase text-yellow-300">
+        5 / 10 / &#x1F4E6; &middot; IN PVT
+      </p>
+    </div>
+  );
+})()}
 
 {/* DRY WORK & MOUSSE - MOUSSE SUPER BOOF */}
 {categoriaAttiva === "Dry Work" && (
