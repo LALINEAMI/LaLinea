@@ -4080,6 +4080,108 @@ onClick={apriRicercaCatalogo}
     ))}
   </div>
 </div>
+{/* PREMIUM FILTRED — NERDS CANDY 120u PREMIUM */}
+{categoriaAttiva === "Premium Filtred" && (
+  <div
+    id="nerds-candy-120u"
+    className="mt-10 scroll-mt-24 rounded-3xl border border-yellow-300/70 bg-black/85 p-4 shadow-[0_0_28px_rgba(250,204,21,0.16)] sm:p-5"
+  >
+    <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">
+      Premium Filtred
+    </p>
+    <h3 className="mt-2 text-3xl font-black uppercase text-white">
+      🍬🍇🍓 NERDS CANDY 120u Premium (NERDZ) 🇺🇸
+    </h3>
+    <BannerEsaurito />
+    <p className="mt-2 font-bold text-yellow-200">
+      By Zaza Farm · A base dei nostri semi CBD
+    </p>
+
+    <div className="mt-6 space-y-3">
+      <InfoRiga etichetta="🧬 Genetica">Strawberry Cough × Grape Ape</InfoRiga>
+      <InfoRiga etichetta="🧑‍🌾 Proprietario">Oregon Microgrowers Guild</InfoRiga>
+      <InfoRiga etichetta="🍽️ Gusto">
+        Caramella dolce alla frutta, uva matura, fragola e frutti di bosco,
+        con leggere note terrose ed erbacee.
+      </InfoRiga>
+      <InfoRiga etichetta="🛌/🕺 Bilanciamento">
+        Ibrido bilanciato (50% Indica / 50% Sativa).
+      </InfoRiga>
+      <InfoRiga etichetta="🫠 Effetti descritti">
+        Euforia mentale creativa, socievole e stimolante, accompagnata da un
+        rilassamento corporeo leggero, piacevole e non troppo pesante.
+      </InfoRiga>
+      <InfoRiga etichetta="🧃 Terpeni">
+        Beta-Cariofillene, Limonene, Linalolo (con note di Mircene).
+      </InfoRiga>
+    </div>
+
+    <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start">
+      <video
+        src="/products/premium-filtred/nerd1.mp4"
+        poster="/products/premium-filtred/nerd2.jpg"
+        aria-label="Video di NERDS CANDY 120u Premium"
+        autoPlay muted loop playsInline controls preload="metadata"
+        className="aspect-video w-full rounded-2xl border border-yellow-300/50 bg-black object-contain sm:w-1/3 sm:shrink-0"
+      />
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-3">
+        {[2, 3, 4, 5].map((numero) => (
+          <img
+            key={numero}
+            src={`/products/premium-filtred/nerd${numero}.jpg`}
+            alt={`NERDS CANDY 120u Premium, foto ${numero - 1} di 4`}
+            loading="lazy"
+            decoding="async"
+            className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover"
+          />
+        ))}
+      </div>
+    </div>
+
+    <p className="mb-3 mt-6 font-bold uppercase text-white">Seleziona quantità</p>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {[
+        { grammi: 5,    prezzo: 40 },
+        { grammi: 10,   prezzo: 75 },
+        { grammi: 25,   prezzo: 190 },
+        { grammi: 50,   prezzo: 280 },
+        { grammi: 100,  prezzo: 475 },
+        { grammi: 500,  prezzo: 2000 },
+        { grammi: 1000, prezzo: 3600 },
+        { grammi: 5000, prezzo: 14500 },
+      ].map(({ grammi, prezzo }) => {
+        const id = 1_204_120_000 + grammi;
+        const formato = grammi >= 1000 ? `${grammi / 1000} kg` : `${grammi} g`;
+
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => {
+              setCarrello((righe) => {
+                if (righe.some((riga) => riga.id === id)) {
+                  return righe.map((riga) =>
+                    riga.id === id ? { ...riga, quantita: riga.quantita + 1 } : riga
+                  );
+                }
+                return [...righe, { id, nome: `NERDS CANDY 120u Premium ${formato}`, prezzo, quantita: 1 }];
+              });
+            }}
+            className="rounded-xl border border-yellow-300 bg-zinc-950 px-4 py-4 text-center hover:border-green-400 focus-visible:ring-2 focus-visible:ring-green-400"
+          >
+            <span className="block text-xl font-black text-white">{formato}</span>
+            <span className="lalinea-price-neon mt-3 block text-xl font-black">
+              {prezzo.toLocaleString("it-IT")}&nbsp;&euro;
+            </span>
+            <span className="mt-2 block text-xs font-black uppercase text-white">
+              Aggiungi al carrello
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+)}
 {/* PRODOTTI PREMIUM FILTRED */}
 {/* PREMIUM FILTRED - HUBBA BUBBA KUSH 120U */}
 {(() => {
