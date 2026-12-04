@@ -1,4 +1,7 @@
 /* LALINEA_HALLOWEEN_2026_IMPORT_BEGIN */
+/* LALINEA_NATALE_2026_IMPORT_BEGIN */
+import LaLineaNatale2026 from "./components/LaLineaNatale2026";
+/* LALINEA_NATALE_2026_IMPORT_END */
 import LaLineaHalloween2026 from "./components/LaLineaHalloween2026";
 /* LALINEA_HALLOWEEN_2026_IMPORT_END */
 import type { Metadata } from "next";
@@ -33,6 +36,9 @@ export default function RootLayout({
       {/* LALINEA_HALLOWEEN_2026_MOUNT_BEGIN */}
         <LaLineaHalloween2026 />
         {/* LALINEA_HALLOWEEN_2026_MOUNT_END */}
+      {/* LALINEA_NATALE_2026_MOUNT_BEGIN */}
+        <LaLineaNatale2026 />
+        {/* LALINEA_NATALE_2026_MOUNT_END */}
       </body>
     </html>
   );
