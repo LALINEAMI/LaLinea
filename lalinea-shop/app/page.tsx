@@ -816,12 +816,12 @@ function NeonGlobalStyle() {
 }
 
 const PLAYLIST_MUSICALE = [
-  { titolo: "Dictature", artista: "Dj Quick x La Hasba22", file: "/canzone.mp3" },
-  { titolo: "The Team", artista: "Central Cee", file: "/canzone2.mp3" },
-  { titolo: "Ecart - Fumee", artista: "La Hasba", file: "/canzone3.mp3" },
-  { titolo: "Bracialet", artista: "Ninho x La Rvfluenze", file: "/canzone4.mp3" },
-  { titolo: "Serrure XXX", artista: "La Rvfluenze", file: "/canzone5.mp3" },
-  { titolo: "Manualidades", artista: "Skinny Flex", file: "/canzone6.mp3" },
+  { titolo: "Skywalker Haze", artista: "Ninho", file: "/canzone.mp3" },
+  { titolo: "22 Batiments", artista: "La Hasba", file: "/canzone2.mp3" },
+  { titolo: "Ghetto 2", artista: "Skinny Flex", file: "/canzone3.mp3" },
+  { titolo: "Moros", artista: "Farid,Lafouine,Baby Gang,Morad", file: "/canzone4.mp3" },
+  { titolo: "One ad Her", artista: "Stormzy", file: "/canzone5.mp3" },
+  { titolo: "Suprematie", artista: "La Fouine  ft Gazo", file: "/canzone6.mp3" },
 ];
 
 const VPN_SECURITY_ROUTES = [
