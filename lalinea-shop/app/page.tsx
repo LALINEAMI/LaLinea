@@ -3803,9 +3803,9 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🍬🍇🍓 NERDS CANDY 120u Premium (NERDZ) 🇺🇸
     </h3>
-    <BannerEsaurito prodotto="nerds-candy-120u" grammi={null} />
+    <BannerEsaurito prodotto="nerds-candy-120u" grammi={10500} />
     <p className="mt-2 font-bold text-yellow-200">
-      By Zaza Farm · A base dei nostri semi CBD
+      
     </p>
 
     <div className="mt-6 space-y-3">
@@ -4013,7 +4013,7 @@ onClick={apriRicercaCatalogo}
         {"\u{1F36C}\u{1F347}\u{1F349} HUBBA BUBBA KUSH \u{1F1FA}\u{1F1F8}"}
       </h3>
 
-      <BannerEsaurito prodotto="hubba-bubba-kush-120u" grammi={null} stato="disponibile" />
+      <BannerEsaurito prodotto="hubba-bubba-kush-120u" grammi={6500} stato="disponibile" />
 
       <div className="mt-6 space-y-3">
         <InfoRiga etichetta={"\u{1F578}\uFE0F FILTRO"}>
@@ -4136,7 +4136,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🍊🍣🥞 SWEDISH FISH PANCAKE 🇸🇪
     </h3>
-<BannerEsaurito prodotto="swedish-fish-pancake-73u" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="swedish-fish-pancake-73u" grammi={8505} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🧬 GENETICA">
         Swedish Fish (Phishead Kush × Swedish Nectar) × Pancakes (London Pound Cake #75 × Kush Mints #11)
@@ -4233,7 +4233,7 @@ onClick={apriRicercaCatalogo}
   <h3 className="mt-2 text-3xl font-black uppercase text-white">
     {GORILLA_SKITTLEZ_NOME}
   </h3>
-<BannerEsaurito prodotto="gorilla-skittlez" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="gorilla-skittlez" grammi={1580} stato="disponibile" />
   <div className="mt-6 space-y-3">
     <InfoRiga etichetta="GENETICA">Gorilla Glue #4 × Original Z (Zkittlez)</InfoRiga>
     <InfoRiga etichetta="BILANCIAMENTO">60% Indica / 40% Sativa</InfoRiga>
@@ -4352,7 +4352,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-3 break-words text-2xl font-black uppercase leading-tight text-white sm:text-3xl">
       🍭🍪 RUNTZ X MASTER ALIEN COOKIES 🍪🍭
     </h3>
-<BannerEsaurito prodotto="runtz-master-alien-cookies" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="runtz-master-alien-cookies" grammi={500} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🕸️">220/160/90</InfoRiga>
       <InfoRiga etichetta="CREATORI DELLA GENETICA">
@@ -4477,7 +4477,7 @@ onClick={apriRicercaCatalogo}
       <h3 className="mt-2 text-3xl font-black uppercase text-white">
         LAMPONI 120U
       </h3>
-<BannerEsaurito prodotto="lamponi-120u" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="lamponi-120u" grammi={245} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Maradona Selection</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">Indica 50% — Sativa 50%</InfoRiga>
@@ -4574,7 +4574,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       VOLTUS Z
     </h3>
-<BannerEsaurito prodotto="voltus-z" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="voltus-z" grammi={350} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">60% Indica — 40% Sativa</InfoRiga>
       <InfoRiga etichetta="EDIZIONE">Limitata, prodotta da Greatfull Seed</InfoRiga>
@@ -4905,7 +4905,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       BLUEBERRY PREMIUM 73ü
     </h3>
-<BannerEsaurito prodotto="blueberry-premium-73u" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="blueberry-premium-73u" grammi={310} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Zaza Farm Morocco</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">80% Indica — 20% Sativa</InfoRiga>
@@ -5044,7 +5044,7 @@ onClick={apriRicercaCatalogo}
   <h3 className="mt-2 text-3xl font-black uppercase text-white">
     SNOWHEADS 90u
   </h3>
-<BannerEsaurito prodotto="snowheads-90u" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="snowheads-90u" grammi={180} stato="ultime" />
   <div className="mt-6 space-y-3">
     <InfoRiga etichetta="INDICA">Dato non specificato</InfoRiga>
     <InfoRiga etichetta="SATIVA">Dato non specificato</InfoRiga>
@@ -5179,7 +5179,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       PINK LEMON 120U PREMIUM
     </h3>
-<BannerEsaurito prodotto="pink-lemon-120u-premium" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="pink-lemon-120u-premium" grammi={1460} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Indica 80% — Sativa 20%</InfoRiga>
       <InfoRiga etichetta="GENETICA">Purple Kush × Lemon Skunk × Anonymous St.</InfoRiga>
@@ -5291,7 +5291,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       Bruce Banner F.F in dischi Premium
     </h3>
-<BannerEsaurito prodotto="bruce-banner-ff-premium" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="bruce-banner-ff-premium" grammi={220} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="GENETICA">
         OG Kush X Strawberry OG
@@ -5451,7 +5451,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       G.M.O
     </h3>
-<BannerEsaurito prodotto="gmo" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="gmo" grammi={85} stato="ultime" />
     <p className="mt-2 font-bold text-white">
       Brand: no farm
     </p>
@@ -5572,7 +5572,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       TUNA OG STATIC
     </h3>
-<BannerEsaurito prodotto="tuna-og-static" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="tuna-og-static" grammi={350} stato="ultime" />
     <p className="mt-1 text-xl font-black uppercase text-yellow-400">
       TUNA OG · TUNA KUSH
     </p>
@@ -5687,7 +5687,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       ALIEN OG PLASMA X1
     </h3>
-<BannerEsaurito prodotto="alien-og-plasma-x1" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="alien-og-plasma-x1" grammi={8505} stato="disponibile" />
     <p className="mt-1 text-xl font-black uppercase text-yellow-400">
       ALIEN PLASMA STATIC
     </p>
@@ -5789,7 +5789,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       COOKIES X RUNTZ 2.0
     </h3>
-<BannerEsaurito prodotto="cookies-x-runtz" grammi={null} stato="disponibile" />
+    <BannerEsaurito prodotto="cookies-x-runtz" grammi={10500} stato="disponibile" />
     <p className="mt-1 text-xl font-black uppercase text-yellow-400">
       PREMIUM STATIC 120ü
     </p>
@@ -5942,7 +5942,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       ORANGE PUNCH FROZEN
     </h3>
-<BannerEsaurito prodotto="orange-punch-frozen" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="orange-punch-frozen" grammi={550} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Pablito Farm</InfoRiga>
       <InfoRiga etichetta="FORMATO">Bolle Glassy da 50gr</InfoRiga>
@@ -6020,7 +6020,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       SOUR DIESEL X FORBIDDEN FRUIT
     </h3>
-<BannerEsaurito prodotto="sour-diesel-x-forbidden-fruit" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="sour-diesel-x-forbidden-fruit" grammi={780} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Pablito Farm</InfoRiga>
       <InfoRiga etichetta="FORMATO">Bolle Glassy da 50gr</InfoRiga>
@@ -6111,7 +6111,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-2xl font-black uppercase text-white">
       LEMON STATIC PREMIUM
     </h3>
-<BannerEsaurito prodotto="lemon-static-premium" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="lemon-static-premium" grammi={350} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Indica 50% — Sativa 50%</InfoRiga>
       <InfoRiga etichetta="GUSTO">Buccia di limone, cedro, sentori di Kush e pino</InfoRiga>
@@ -6451,7 +6451,7 @@ onClick={apriRicercaCatalogo}
           <h3 className="mt-2 text-3xl font-black uppercase text-white">
             🦧 Gorilla Fondue 🧀
           </h3>
-          <BannerEsaurito prodotto="gorilla-fondue" grammi={null} stato="disponibile" />
+          <BannerEsaurito prodotto="gorilla-fondue" grammi={24} stato="disponibile" />
           <p className="mt-2 font-bold text-yellow-300">
             🧈 Budder from Rosin 🧈 · Crossed by us
           </p>
@@ -6583,7 +6583,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       WHOLE MELT
     </h3>
-<BannerEsaurito prodotto="whole-melt-sugar-spritz" pezzi={null} stato="ultime" />
+<BannerEsaurito prodotto="whole-melt-sugar-spritz" pezzi={6} stato="ultime" />
     <p className="mt-2 text-lg font-black uppercase tracking-wide text-yellow-300">
       Sugar Spritz x Melted Strawberry Banana
     </p>
@@ -6808,7 +6808,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-3 text-3xl font-black uppercase text-white sm:text-4xl">
       HONEY BANANA x ACAI MINT
     </h3>
-<BannerEsaurito prodotto="honey-banana-x-acai-mint" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="honey-banana-x-acai-mint" grammi={4} stato="ultime" />
     <p className="mt-2 text-lg font-black uppercase tracking-wide text-green-300">
       2G DIAMOND + LIVE
     </p>
@@ -6899,7 +6899,7 @@ onClick={apriRicercaCatalogo}
 >
   WHOLE MELT DUAL CHAMBER
 </h3>
-<BannerEsaurito prodotto="whole-melt-dual-chamber" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="whole-melt-dual-chamber" grammi={8} stato="disponibile" />
     <p className="mt-2 text-lg font-black uppercase tracking-wide text-yellow-300">
       KEY LIME CAKE x ZAZAYA
     </p>
@@ -6995,7 +6995,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       ROSIN H HOMEMADE 37u
     </h3>
-<BannerEsaurito prodotto="rosin-h-homemade-37u" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="rosin-h-homemade-37u" grammi={37} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PRODUZIONE">Rosin prodotto a Milano da noi</InfoRiga>
       <InfoRiga etichetta="PROCESSO">Presse Qnubu, crioterapia e una lunga cura</InfoRiga>
@@ -7283,7 +7283,7 @@ onClick={apriRicercaCatalogo}
     <h3 id="durban-poison-titolo" className="mt-2 text-3xl font-black uppercase">
       🌿 Durban Poison 🇿🇦
     </h3>
-    <BannerEsaurito prodotto="durban-poison" grammi={null} stato="disponibile" />
+    <BannerEsaurito prodotto="durban-poison" grammi={2500} stato="disponibile" />
 
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🧬 Genetica">
@@ -7470,7 +7470,7 @@ onClick={apriRicercaCatalogo}
           <h3 className="mt-2 text-center text-2xl font-black uppercase text-white sm:text-3xl">
             🍊 TROPSANTO 🍄
           </h3>
-<BannerEsaurito prodotto="spaliexotics-tropsanto" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="spaliexotics-tropsanto" grammi={1500} stato="disponibile" />
           <div
             hidden
             data-tropsanto-promo
@@ -7620,7 +7620,7 @@ onClick={apriRicercaCatalogo}
         🌲🍋 JACK HERER 🍋🌲
       </h3>
     </div>
-<BannerEsaurito prodotto="cali-ita-jack-herer" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="cali-ita-jack-herer" grammi={850} stato="disponibile" />
     {promoJackHererAttiva && (
       <div className="mt-4 rounded-2xl border border-green-400 bg-green-950/40 p-4 text-center">
         <p className="text-lg font-black uppercase text-green-400">
@@ -7778,7 +7778,7 @@ onClick={apriRicercaCatalogo}
         🍍🍩PINEAPPLE DONUT 🍩🍍
       </h3>
     </div>
-<BannerEsaurito prodotto="pineapple-donut" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="pineapple-donut" grammi={965} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">
         Sativa 70% - Indica 30%
@@ -7894,7 +7894,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       LEMON CHERRY GELATO 2.0
     </h3>
-<BannerEsaurito prodotto="lemon-cherry-gelato" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="lemon-cherry-gelato" grammi={3500} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="GENETICA">Sunset Sherbert x Girls Scout Cookies</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">Ibrida a predominanza Indica</InfoRiga>
@@ -8109,7 +8109,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       TROPICANA COOKIES CALISPAIN
     </h3>
-<BannerEsaurito prodotto="tropicana-cookies" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="tropicana-cookies" grammi={4800} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Sativa 70% — Indica 30%</InfoRiga>
       <InfoRiga etichetta="GUSTO">Cedro, biscotti, limone, fiori tropicali</InfoRiga>
@@ -8219,7 +8219,7 @@ onClick={apriRicercaCatalogo}
   <h3 className="mt-2 text-3xl font-black uppercase text-white">
     LEMON GUMP
   </h3>
-<BannerEsaurito prodotto="lemon-gump" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="lemon-gump" grammi={220} stato="ultime" />
 <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Indica 50% — Sativa 50%</InfoRiga>
       <InfoRiga etichetta="GUSTO">Lime, agrumi, pompelmo</InfoRiga>
@@ -8333,7 +8333,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       LAUGHING BUDDHA
     </h3>
-<BannerEsaurito prodotto="laughing-buddha" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="laughing-buddha" grammi={150} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PROPRIETARIO DEL SEME">Rare Seed</InfoRiga>
       <InfoRiga etichetta="PAESE DI COLTIVAZIONE">Spagna</InfoRiga>
@@ -8532,7 +8532,7 @@ onClick={apriRicercaCatalogo}
       <h3 className="mt-2 text-3xl font-black uppercase text-white">
         &#x1F34C;&#x1F34D; BANANA PUNCH &#x1F94A;
       </h3>
-      <BannerEsaurito prodotto="banana-punch" grammi={null} stato="disponibile" />
+      <BannerEsaurito prodotto="banana-punch" grammi={12000} stato="disponibile" />
 
       <div
         hidden
@@ -8900,7 +8900,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       GROVE STREET OG
     </h3>
-<BannerEsaurito prodotto="grove-street-og" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="grove-street-og" grammi={280} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FATTORIA">Sconosciuta</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">Indica 60% — Sativa 40%</InfoRiga>
@@ -9329,7 +9329,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       EGG HUANUCO
     </h3>
-<BannerEsaurito prodotto="egg-huanuco" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="egg-huanuco" grammi={145} stato="disponibile" />
     {/* BADGE */}
     <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-yellow-300 bg-yellow-400/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-yellow-300 shadow-[0_0_18px_rgba(250,204,21,0.28)]">
       ★ PRODOTTO ESCLUSIVO
@@ -9440,7 +9440,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🇮🇳 K BLU LABEL 🇮🇳
     </h3>
-<BannerEsaurito prodotto="k-blu-label" grammi={null} stato="disponibile" />
+<BannerEsaurito prodotto="k-blu-label" grammi={5000} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="TIPOLOGIA">
         Isomero r
@@ -9564,7 +9564,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       LOGO SODA
     </h3>
-<BannerEsaurito prodotto="logo-soda" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="logo-soda" grammi={90} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="LAVORAZIONE">Doppio lavaggio, foro di areazione, in guaina originale</InfoRiga>
     </div>
@@ -9769,7 +9769,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       BOLIVIAN DOLLAR LOGO
     </h3>
-<BannerEsaurito prodotto="bolivian-dollar-logo" grammi={null} stato="ultime" />
+<BannerEsaurito prodotto="bolivian-dollar-logo" grammi={358} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PRODUZIONE">Artigianale a doppio lavaggio</InfoRiga>
       <InfoRiga etichetta="LOGISTICA">Ship via aerea, poca disponibilità</InfoRiga>
