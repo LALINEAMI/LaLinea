@@ -7449,6 +7449,116 @@ onClick={apriRicercaCatalogo}
     </div>
   </div>
 )}
+{/* FLOWERS - ZKITTLEZ (THE ORIGINAL Z) */}
+{categoriaAttiva === "Flowers" && (
+  <div
+    id="zkittlez-the-original-z"
+    aria-labelledby="zkittlez-the-original-z-titolo"
+    className="mt-8 rounded-3xl border border-yellow-300/70 bg-black/85 p-4 text-white"
+  >
+    <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">
+      Flowers
+    </p>
+    <h3 id="zkittlez-the-original-z-titolo" className="mt-2 text-3xl font-black uppercase">
+      🍬🌈🍋 ZKITTLEZ (THE ORIGINAL Z) 🇺🇸
+    </h3>
+    <p className="mt-2 inline-flex items-center gap-2 rounded-full border border-blue-300/70 bg-blue-950 px-3 py-1 text-xs font-bold text-white">
+      <span aria-hidden="true">🇺🇸</span>
+      Importato da Los Angeles, California
+    </p>
+    <BannerEsaurito stato="disponibile" />
+
+    <div className="mt-6 space-y-3">
+      <InfoRiga etichetta="🧬 Genetica">
+        Grape Ape × Grapefruit (× varietà segreta)
+      </InfoRiga>
+      <InfoRiga etichetta="🧑‍🌾 Proprietario">
+        Terp Hogz &amp; 3rd Gen Family
+      </InfoRiga>
+      <InfoRiga etichetta="🍽️ Gusto">
+        Caramella dolce alla frutta tropicale, frutti di bosco, uva e agrumi (pompelmo),
+        con leggere note terrose e speziate.
+      </InfoRiga>
+      <InfoRiga etichetta="😴/🕺 Tipo">
+        Ibrido a dominanza Indica (70% Indica / 30% Sativa).
+      </InfoRiga>
+      <InfoRiga etichetta="🫠 Effetti riportati">
+        Euforia iniziale, buonumore e creatività, seguiti da un profondo
+        rilassamento corporeo, calmante e distensivo.
+      </InfoRiga>
+      <InfoRiga etichetta="🧃 Terpeni dominanti">
+        Beta-cariofillene, umulene e linalolo, con note di limonene e mircene.
+      </InfoRiga>
+    </div>
+
+    <div className="mt-6 grid min-w-0 items-start gap-4 md:grid-cols-2">
+      <video
+        src="/products/flowers/usa1.mp4"
+        poster="/products/flowers/usa2.jpg"
+        aria-label="Video di Zkittlez (The Original Z)"
+        autoPlay muted loop playsInline controls preload="metadata"
+        className="aspect-video w-full rounded-2xl border border-yellow-300/35 bg-black object-contain"
+      />
+      <div className="grid min-w-0 grid-cols-2 gap-3">
+        {[2, 3, 4, 5, 6].map((numero) => (
+          <img
+            key={numero}
+            src={`/products/flowers/usa${numero}.jpg`}
+            alt={`Zkittlez (The Original Z) – foto ${numero - 1} di 5`}
+            loading="lazy"
+            decoding="async"
+            className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover"
+          />
+        ))}
+      </div>
+    </div>
+
+    <div className="mt-6">
+      <p className="mb-3 font-bold uppercase">Seleziona quantità</p>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[
+          { grammi: 3.5, prezzo: 40 },
+          { grammi: 5, prezzo: 55 },
+          { grammi: 10, prezzo: 90 },
+          { grammi: 25, prezzo: 230 },
+          { grammi: 50, prezzo: 325 },
+          { grammi: 100, prezzo: 600 },
+          { grammi: 500, prezzo: 2500 },
+          { grammi: 1000, prezzo: 4600 },
+        ].map(({ grammi, prezzo }) => {
+          const id = 90_470_000 + grammi * 10;
+          const formato = grammi === 1000 ? "1 kg" : `${grammi.toLocaleString("it-IT")} g`;
+          const nome = `Zkittlez (The Original Z) · ${formato}`;
+          const importo = `${prezzo.toLocaleString("it-IT", { useGrouping: true })} €`;
+
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-label={`Aggiungi ${nome} al carrello per ${importo}`}
+              onClick={() => {
+                setCarrello((prev) => {
+                  const indice = prev.findIndex((riga) => String(riga.id) === String(id));
+                  if (indice === -1) {
+                    return [...prev, { id, nome, prezzo, quantita: 1 }];
+                  }
+                  return prev.map((riga, i) =>
+                    i === indice ? { ...riga, quantita: riga.quantita + 1 } : riga
+                  );
+                });
+              }}
+              className="rounded-xl border border-yellow-300 bg-zinc-950 px-4 py-3 text-left transition hover:border-yellow-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300"
+            >
+              <span className="block text-xl font-black">{formato}</span>
+              <span className="lalinea-price-neon mt-2 block text-xl font-black">{importo}</span>
+              <span className="mt-2 block text-xs font-black uppercase">Aggiungi al carrello</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+)}
 {/* FLOWERS - DURBAN POISON */}
 {categoriaAttiva === "Flowers" && (
   <div
