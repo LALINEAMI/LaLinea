@@ -1,27 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { orariConsegna } from "../../../lib/orariConsegna";
 
 export const dynamic = "force-dynamic";
-
-const ORARI_CONSENTITI = new Set([
-  "13:00",
-  "13:30",
-
-  "19:00",
-  "19:30",
-  "20:00",
-  "20:30",
-  "21:00",
-  "21:30",
-  "22:00",
-  "22:30",
-  "23:00",
-  "23:30",
-  "00:00",
-  "00:30",
-  "01:00",
-  "01:30",
-  "02:00",
-]);
 
 function supabaseConfig() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -129,7 +109,7 @@ export async function POST(request: NextRequest) {
     const data = String(body?.date ?? "");
     const orario = normalizzaOrario(body?.time);
 
-    if (!dataValida(data) || !ORARI_CONSENTITI.has(orario)) {
+    if (!dataValida(data) || !orariConsegna.has(orario)) {
       return NextResponse.json(
         { error: "Data o orario non validi" },
         { status: 400 }

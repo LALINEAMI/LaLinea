@@ -4,10 +4,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import TastoAvvento from "./components/TastoAvvento";
-import { isBuonoMilanese, usaBuonoMilanese, validaBuonoMilanese } from "../lib/laMilaneseCart";
+import { isBuonoMilanese, validaBuonoMilanese } from "../lib/laMilaneseCart";
 import { createPortal as laLineaGamePortal } from "react-dom";
 import FruityCheese from "./components/FruityCheese";
 import BannerEsaurito from "../components/BannerEsaurito";
+import { aggiornaScorte } from "../components/useScorte";
+import { confermaDalSito, chiudiTentativo } from "../lib/confermaDalSito";
+import { costiPremi } from "../lib/costiPremiVip";
+import { scontiStorici } from "../lib/scontiStorici";
 
 function mescolaNumeri(valori: number[]) {
   const copia = [...valori];
@@ -1377,12 +1381,13 @@ const [messaggioSconto, setMessaggioSconto] = useState("");
 const [codiceTetrisValidato, setCodiceTetrisValidato] = useState("");
  // LALINEA_MILANESE_CHECKOUT_V1
  const [codiceLaMilaneseValidato, setCodiceLaMilaneseValidato] = useState("");
- const milaneseCheckoutBusy = useRef(false);
+
  const milaneseDiscountVersion = useRef(0);
 // LALINEA_REAL_REWARDS_V1
 const [codiceLaLineaGameValidato, setCodiceLaLineaGameValidato] = useState("");
 const gameCheckoutBusy = useRef(false);
-const gameCheckoutRef = useRef<{code: string; key: string; signature: string} | null>(null);
+const [invioInCorso, setInvioInCorso] = useState(false);
+const [ultimaConferma, setUltimaConferma] = useState<{ id: string; link: string } | null>(null);
 
 const [categoriaAttiva, setCategoriaAttiva] = useState("");  
 const [ricercaAperta, setRicercaAperta] = useState(false);
@@ -2133,9 +2138,10 @@ const applicaCodiceSconto = async (codiceRicevuto?: unknown) => {
   setCodiceLaLineaGameValidato("");
   if (/^LLG-[A-F0-9]{24}$/.test(codice)) {
     try {
-      let requestKey: string | undefined;
-      try { const saved = JSON.parse(localStorage.getItem("lalinea-game-checkout-v1") || "null"); if (saved?.code === codice) requestKey = saved.key; } catch {}
-      const response = await fetch("/api/lalinea-game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "validate", code: codice, requestKey }) });
+      const response = await fetch("/api/lalinea-game", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "validate", code: codice }),
+      });
       const result = await response.json();
       const value = Number(result.valore);
       if (!response.ok || !result.valido || !Number.isFinite(value) || value <= 0 || value > 200) throw new Error(result.error || "Buono LaLinea Game non valido");
@@ -2163,24 +2169,14 @@ const applicaCodiceSconto = async (codiceRicevuto?: unknown) => {
     return;
   }
 
-  // CODICI VECCHI GIÀ ESISTENTI
-  if (codice === "CESOLOLALINEA26") {
-    setScontoPercentuale(10);
-    setMessaggioSconto("Codice applicato: sconto del 10%");
+  const storico = scontiStorici.get(codice);
+  if (storico !== undefined) {
+    setScontoPercentuale(storico);
+    setMessaggioSconto(storico > 0 ? `Codice applicato: sconto del ${storico}%` : `Premio LaLinea applicato: ${storico} €`);
     return;
   }
 
-  if (codice === "VIP15") {
-    setScontoPercentuale(15);
-    setMessaggioSconto("Codice applicato: sconto del 15%");
-    return;
-  }
 
-  if (codice === "AMICO PAL 20") {
-    setScontoPercentuale(20);
-    setMessaggioSconto("Codice applicato: sconto del 20%");
-    return;
-  }
 
   if (/^LLT(?:5|10)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(codice)) {
     try {
@@ -2218,17 +2214,7 @@ const applicaCodiceSconto = async (codiceRicevuto?: unknown) => {
     }
   }
 
-  if (codice === "LALINEA15") {
-    setScontoPercentuale(-15);
-    setMessaggioSconto("Premio LaLinea applicato: -15 €");
-    return;
-  }
 
-  if (codice === "LALINEA20") {
-    setScontoPercentuale(-20);
-    setMessaggioSconto("Premio LaLinea applicato: -20 €");
-    return;
-  }
 
   try {
     const risposta = await fetch("/api/discount/validate", {
@@ -2284,335 +2270,57 @@ useEffect(() => {
 }, [tetrisAperto]);
 
 
- const inviaOrdineTelegram = async () => {
-if (gameCheckoutBusy.current) return;
-if (
-  Date.now() >= GORILLA_PROMO_FINE &&
-  carrello.some((item) => String(item.id) === GORILLA_PROMO_ID)
-) {
-  setCarrello((prev) => prev.filter((item) => String(item.id) !== GORILLA_PROMO_ID));
-  window.alert("La promo da 15 g è terminata. Controlla il carrello aggiornato.");
-  return;
-}
-gameCheckoutBusy.current = true;
-try {
-  if (codiceLaLineaGameValidato) {
-    const signature = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify({ code: codiceLaLineaGameValidato, carrello, datiCliente, dataConsegna, orarioConsegna }))))).map(byte => byte.toString(16).padStart(2, "0")).join("");
-    if (gameCheckoutRef.current?.signature !== signature) {
-      let saved: {code: string; key: string; signature: string} | null = null;
-      try { saved = JSON.parse(localStorage.getItem("lalinea-game-checkout-v1") || "null"); } catch {}
-      gameCheckoutRef.current = saved?.signature === signature ? saved : { code: codiceLaLineaGameValidato, key: crypto.randomUUID(), signature };
-      try { localStorage.setItem("lalinea-game-checkout-v1", JSON.stringify(gameCheckoutRef.current)); } catch {}
-    }
-  }
-
-  const prodottiOrdine = carrello
-    .map(
-      (item) =>
-        `${item.nome} x${item.quantita} - ${
-          item.prezzo * item.quantita
-        } €`
-    )
-    .join("\n");
-
-  let messaggio = `
-NUOVO ORDINE LALINEA
-
-Nome: ${datiCliente.nome}
-Cognome: ${datiCliente.cognome}
-Email: ${datiCliente.email}
-Telefono: ${datiCliente.telefono}
-Indirizzo: ${datiCliente.indirizzo || "Non specificato"}
-
-Modalità: ${modalitaOrdine || "Non specificata"}
-Data: ${dataConsegna || "Non specificata"}
-Orario: ${orarioConsegna || "Non specificato"}
-
-PRODOTTI:
-${prodottiOrdine}
-
-Totale prodotti: ${totaleCarrello} €
-Consegna: ${costoConsegna} €
-TOTALE ORDINE: ${totaleOrdine} €
-  `.trim();
-  const premiConPunti = carrello.filter((item) =>
-      [
-        10001,
-        10003,
-        300060,
-        300120,
-        300275,
-        300550,
-        301200,
-      ].includes(Number(item.id))
-    );
-
-  if (codiceLaMilaneseValidato) {
-    if (milaneseCheckoutBusy.current) return;
-    milaneseCheckoutBusy.current = true;
-    try {
-      const subtotalCents = Math.round(totaleCarrello * 100);
-      const deliveryCents = Math.round(costoConsegna * 100);
-      const receipt = await usaBuonoMilanese({
-        code: codiceLaMilaneseValidato,
-        telefono: datiCliente.telefono,
-        subtotalCents,
-        deliveryCents,
-        premi: premiConPunti.map(item => ({ id: String(item.id), quantita: item.quantita })),
-        messaggio,
-        modalita: modalitaOrdine || "",
-        date: dataConsegna || "",
-        time: orarioConsegna || "",
-      });
-      const netto = (subtotalCents - receipt.appliedCents + deliveryCents) / 100;
-      const totale = messaggio.replace(/^TOTALE ORDINE: .*$/m, "TOTALE ORDINE: " + netto.toFixed(2) + " €");
-      const testoMilanese = encodeURIComponent(totale
-        + "\nBuono La Milanese: " + codiceLaMilaneseValidato
-        + "\nSconto applicato: " + (receipt.appliedCents / 100).toFixed(2) + " €"
-        + "\nRiferimento ordine VIP: " + receipt.orderId
-        + (receipt.pointsDebited ? "\nPunti VIP riscattati per premi: " + receipt.pointsDebited : ""));
-      window.location.assign("https://t.me/LaLineaMiOrdini?text=" + testoMilanese);
-    } catch (errore) {
-      window.alert(errore instanceof Error ? errore.message : "Conferma ordine non disponibile.");
-    } finally {
-      milaneseCheckoutBusy.current = false;
-    }
+const confermaOrdine = async () => {
+  if (gameCheckoutBusy.current || !carrello.length) return;
+  if (Date.now() >= GORILLA_PROMO_FINE && carrello.some(r => String(r.id) === GORILLA_PROMO_ID)) {
+    setCarrello(prev => prev.filter(r => String(r.id) !== GORILLA_PROMO_ID));
+    window.alert("La promo da 15 g è terminata. Controlla il carrello aggiornato.");
     return;
   }
-  let prenotazioneSlotId: string | null = null;
-
-if (modalitaOrdine === "delivery") {
-  if (!dataConsegna || !orarioConsegna) {
-    window.alert("Seleziona data e orario di consegna");
-    return;
-  }
-
+  gameCheckoutBusy.current = true;
+  setInvioInCorso(true);
   try {
-    const rispostaSlot = await fetch("/api/delivery-slots", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        date: dataConsegna,
-        time: orarioConsegna,
-      }),
-    });
-
-    const risultatoSlot = await rispostaSlot.json();
-
-    if (!rispostaSlot.ok) {
-      if (rispostaSlot.status === 409) {
-        window.alert(
-          "Questo orario è stato appena prenotato. Scegline un altro."
-        );
-
-        const aggiorna = await fetch(
-          `/api/delivery-slots?date=${encodeURIComponent(dataConsegna)}`,
-          { cache: "no-store" }
-        );
-
-        if (aggiorna.ok) {
-          const datiAggiornati = await aggiorna.json();
-
-          setOrariOccupati(
-            Array.isArray(datiAggiornati.occupati)
-              ? datiAggiornati.occupati
-              : []
-          );
-        }
-
-        setOrarioConsegna("");
-        return;
-      }
-
-      window.alert(
-        risultatoSlot.error || "Impossibile prenotare questo orario"
-      );
-      return;
+    let pin = "";
+    if (!codiceLaMilaneseValidato && !codiceLaLineaGameValidato && carrello.some(r => Object.hasOwn(costiPremi, String(r.id)))) {
+      pin = window.prompt("Inserisci il PIN VIP per riscattare i premi")?.trim() || "";
+      if (!pin) return;
     }
-
-    prenotazioneSlotId = risultatoSlot.id ?? null;
-  } catch {
-    window.alert(
-      "Errore di collegamento durante la prenotazione dell'orario"
-    );
-    return;
-  }
-}
-const liberaSlotPrenotato = async () => {
-  if (!prenotazioneSlotId) return;
-
-  await fetch("/api/delivery-slots", {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      id: prenotazioneSlotId,
-    }),
-  }).catch(() => {});
-
-  prenotazioneSlotId = null;
-};
-
-if (codiceLaLineaGameValidato) {
-  try {
-    const response = await fetch("/api/lalinea-game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "validate", code: codiceLaLineaGameValidato, requestKey: gameCheckoutRef.current?.key }) });
-    const result = await response.json();
-    if (!response.ok || !result.valido || Math.abs(Number(result.valore) - Math.abs(scontoPercentuale)) > 0.001) throw new Error(result.error || "Il buono è cambiato: applicalo di nuovo.");
-  } catch (error) { window.alert(error instanceof Error ? error.message : "Verifica del buono non disponibile"); await liberaSlotPrenotato(); return; }
-}
-if (codiceTetrisValidato) {
-  try {
-    const verificaPremio = await fetch("/api/tetris-reward", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "validate",
-        code: codiceTetrisValidato,
-      }),
-    });
-
-    const risultatoPremio = await verificaPremio.json();
-    if (!verificaPremio.ok || !risultatoPremio?.valido) {
-      window.alert(
-        risultatoPremio?.error ||
-          "Il premio Tetris non è più valido. Inserisci un altro codice."
-      );
-      setScontoPercentuale(0);
-      setCodiceTetrisValidato("");
-      await liberaSlotPrenotato();
-      return;
-    }
-  } catch {
-    window.alert("Errore durante la verifica finale del premio Tetris");
-    await liberaSlotPrenotato();
-    return;
-  }
-}
-
-
-
-    if (premiConPunti.length > 0 && !codiceLaLineaGameValidato) {
-      const pinVip = window.prompt(
-        "Inserisci il PIN VIP per riscattare i premi"
-      );
-
-      if (!pinVip) {
-  window.alert("Riscatto annullato: PIN mancante");
-  await liberaSlotPrenotato();
-  return;
-}
-
+    const ricevuta = await confermaDalSito({
+      cliente: datiCliente, modalita: modalitaOrdine, data: dataConsegna, orario: orarioConsegna,
+      righe: carrello, atteso: Math.round(totaleOrdine * 100),
+      codice: codiceLaMilaneseValidato || codiceLaLineaGameValidato || codiceTetrisValidato || (scontoPercentuale ? codiceSconto.trim() : ""),
+    }, pin, password);
+    const link = "https://t.me/LaLineaMiOrdini?text=" + encodeURIComponent(ricevuta.testo);
+    setUltimaConferma({ id: ricevuta.id, link });
+    setCarrello([]);
+    setCheckoutAperto(false);
+    setCodiceSconto("");
+    setCodiceLaMilaneseValidato("");
+    setCodiceLaLineaGameValidato("");
+    setCodiceTetrisValidato("");
+    setScontoPercentuale(0);
+    setMessaggioSconto("");
+    chiudiTentativo();
+    void aggiornaScorte();
+    window.location.assign(link);
+  } catch (errore) {
+    void aggiornaScorte();
+    const messaggio = errore instanceof Error && !(errore instanceof TypeError)
+      ? errore.message : "Connessione interrotta. Riprova con lo stesso carrello.";
+    if (modalitaOrdine === "delivery" && messaggio.includes("orario") && dataConsegna) {
       try {
-        const rispostaRiscatto = await fetch(
-          "/api/vip/redeem",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              telefono: datiCliente.telefono,
-              pin: pinVip,
-              premi: premiConPunti.map((item) => ({
-                id: Number(item.id),
-                quantita: item.quantita,
-              })),
-            }),
-          }
-        );
-
-        const risultatoRiscatto =
-          await rispostaRiscatto.json();
-
-        if (!rispostaRiscatto.ok) {
-          window.alert(
-            risultatoRiscatto.error ||
-              "Impossibile riscattare i premi"
-          );
-            await liberaSlotPrenotato();
-          return;
-        }
-
-        window.alert(
-          `Premi riscattati. Punti utilizzati: ${risultatoRiscatto.puntiUtilizzati}. Punti rimasti: ${risultatoRiscatto.puntiResidui}`
-        );
-      } catch {
-        window.alert(
-          "Errore di collegamento durante il riscatto"
-        );
-          await liberaSlotPrenotato();
-        return;
-      }
+        const res = await fetch("/api/delivery-slots?date=" + encodeURIComponent(dataConsegna), { cache: "no-store" });
+        if (res.ok) setOrariOccupati((await res.json()).occupati || []);
+      } catch { /* i dati saranno riletti cambiando data */ }
+      setOrarioConsegna("");
     }
-  if (codiceTetrisValidato) {
-    try {
-      const consumaPremio = await fetch("/api/tetris-reward", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "consume",
-          code: codiceTetrisValidato,
-        }),
-      });
-
-      const risultatoConsumo = await consumaPremio.json();
-      if (!consumaPremio.ok || !risultatoConsumo?.valido) {
-        window.alert(
-          risultatoConsumo?.error ||
-            "Non è stato possibile utilizzare il premio Tetris."
-        );
-        await liberaSlotPrenotato();
-        return;
-      }
-
-      setCodiceTetrisValidato("");
-    } catch {
-      window.alert("Errore durante l'utilizzo del premio Tetris");
-      await liberaSlotPrenotato();
-      return;
-    }
+    window.alert(messaggio);
+  } finally {
+    gameCheckoutBusy.current = false;
+    setInvioInCorso(false);
   }
-
-  
-if (codiceLaLineaGameValidato) {
-  try {
-    const response = await fetch("/api/lalinea-game", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "consume", code: codiceLaLineaGameValidato, requestKey: gameCheckoutRef.current?.key,
-        telefono: datiCliente.telefono, subtotalCents: Math.round(totaleCarrello * 100), deliveryCents: Math.round(costoConsegna * 100),
-        premi: premiConPunti.map(item => ({ id: Number(item.id), quantita: item.quantita })) })
-    });
-    const result = await response.json();
-    if (!response.ok || !result.valido) throw new Error(result.error || "Impossibile utilizzare il buono");
-    messaggio += `
-Buono LaLinea Game: ${codiceLaLineaGameValidato}
-Riferimento ordine: ${result.orderId}
-Credito utilizzato: ${(result.appliedCents / 100).toFixed(2)} €`;
-    if (result.pointsDebited > 0) window.alert(`Premi riscattati: ${result.pointsDebited} punti utilizzati. Punti rimasti: ${result.pointsRemaining}`);
-  } catch (error) { window.alert(error instanceof Error ? error.message : "Collegamento ai buoni non disponibile"); await liberaSlotPrenotato(); return; }
-}
-
-const testo = encodeURIComponent(messaggio);
-if (!codiceLaLineaGameValidato) await fetch("/api/vip/order", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    telefono: datiCliente.telefono,
-    totaleProdotti: totaleCarrello,
-    costoConsegna: costoConsegna,
-  }),
-}).catch(() => {});
-  window.location.assign(
-    `https://t.me/LaLineaMiOrdini?text=${testo}`
-  );
-
-} finally { gameCheckoutBusy.current = false; }
 };
+
 if (caricamentoIniziale) {
   return (
     <main className="lalinea-neon ll-loading-shell min-h-screen bg-black text-white flex items-center justify-center px-5">
@@ -3647,6 +3355,7 @@ onClick={apriRicercaCatalogo}
         <h3 className="mt-3 text-3xl font-black uppercase text-white">
           SILVER PACK
         </h3>
+        <BannerEsaurito prodotto="silver-pack" pezzi={null} />
 
         <div className="mt-6 flex-1 space-y-2 text-zinc-300">
           <p>• 3.5 Orange Punch</p>
@@ -3712,6 +3421,7 @@ onClick={apriRicercaCatalogo}
         <h3 className="mt-3 text-3xl font-black uppercase text-white">
           GOLD PACK
         </h3>
+        <BannerEsaurito prodotto="gold-pack" pezzi={null} />
 
         <div className="mt-6 flex-1 space-y-2 text-zinc-300">
           <p>• 10 Lamponi 120u Filtred</p>
@@ -3778,6 +3488,7 @@ onClick={apriRicercaCatalogo}
         <h3 className="mt-3 text-3xl font-black uppercase text-white">
           BE A HERO PACK
         </h3>
+        <BannerEsaurito prodotto="be-a-hero-pack" pezzi={null} />
 
         <div className="mt-6 flex-1 space-y-2 text-zinc-300">
           <p>• 10 Gorilla Glue #2</p>
@@ -4092,7 +3803,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🍬🍇🍓 NERDS CANDY 120u Premium (NERDZ) 🇺🇸
     </h3>
-    <BannerEsaurito />
+    <BannerEsaurito prodotto="nerds-candy-120u" grammi={null} />
     <p className="mt-2 font-bold text-yellow-200">
       By Zaza Farm · A base dei nostri semi CBD
     </p>
@@ -4302,7 +4013,7 @@ onClick={apriRicercaCatalogo}
         {"\u{1F36C}\u{1F347}\u{1F349} HUBBA BUBBA KUSH \u{1F1FA}\u{1F1F8}"}
       </h3>
 
-      <BannerEsaurito stato="disponibile" />
+      <BannerEsaurito prodotto="hubba-bubba-kush-120u" grammi={null} stato="disponibile" />
 
       <div className="mt-6 space-y-3">
         <InfoRiga etichetta={"\u{1F578}\uFE0F FILTRO"}>
@@ -4425,7 +4136,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🍊🍣🥞 SWEDISH FISH PANCAKE 🇸🇪
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="swedish-fish-pancake-73u" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🧬 GENETICA">
         Swedish Fish (Phishead Kush × Swedish Nectar) × Pancakes (London Pound Cake #75 × Kush Mints #11)
@@ -4522,7 +4233,7 @@ onClick={apriRicercaCatalogo}
   <h3 className="mt-2 text-3xl font-black uppercase text-white">
     {GORILLA_SKITTLEZ_NOME}
   </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="gorilla-skittlez" grammi={null} stato="disponibile" />
   <div className="mt-6 space-y-3">
     <InfoRiga etichetta="GENETICA">Gorilla Glue #4 × Original Z (Zkittlez)</InfoRiga>
     <InfoRiga etichetta="BILANCIAMENTO">60% Indica / 40% Sativa</InfoRiga>
@@ -4641,7 +4352,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-3 break-words text-2xl font-black uppercase leading-tight text-white sm:text-3xl">
       🍭🍪 RUNTZ X MASTER ALIEN COOKIES 🍪🍭
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="runtz-master-alien-cookies" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🕸️">220/160/90</InfoRiga>
       <InfoRiga etichetta="CREATORI DELLA GENETICA">
@@ -4766,7 +4477,7 @@ onClick={apriRicercaCatalogo}
       <h3 className="mt-2 text-3xl font-black uppercase text-white">
         LAMPONI 120U
       </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="lamponi-120u" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Maradona Selection</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">Indica 50% — Sativa 50%</InfoRiga>
@@ -4863,7 +4574,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       VOLTUS Z
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="voltus-z" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">60% Indica — 40% Sativa</InfoRiga>
       <InfoRiga etichetta="EDIZIONE">Limitata, prodotta da Greatfull Seed</InfoRiga>
@@ -5036,7 +4747,7 @@ onClick={apriRicercaCatalogo}
   <h3 className="mt-2 text-3xl font-black uppercase text-white">
     LEMON CHERRY GELATO 
   </h3>
-<BannerEsaurito stato="restock" />
+<BannerEsaurito prodotto="lemon-cherry-gelato-premium" grammi={null} stato="restock" />
   <div className="mt-6 space-y-3">
     <InfoRiga etichetta="FARM">Magic Mountain Farmers</InfoRiga>
     <InfoRiga etichetta="BILANCIAMENTO">60% Indica — 40% Sativa</InfoRiga>
@@ -5194,7 +4905,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       BLUEBERRY PREMIUM 73ü
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="blueberry-premium-73u" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Zaza Farm Morocco</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">80% Indica — 20% Sativa</InfoRiga>
@@ -5333,7 +5044,7 @@ onClick={apriRicercaCatalogo}
   <h3 className="mt-2 text-3xl font-black uppercase text-white">
     SNOWHEADS 90u
   </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="snowheads-90u" grammi={null} stato="ultime" />
   <div className="mt-6 space-y-3">
     <InfoRiga etichetta="INDICA">Dato non specificato</InfoRiga>
     <InfoRiga etichetta="SATIVA">Dato non specificato</InfoRiga>
@@ -5468,7 +5179,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       PINK LEMON 120U PREMIUM
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="pink-lemon-120u-premium" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Indica 80% — Sativa 20%</InfoRiga>
       <InfoRiga etichetta="GENETICA">Purple Kush × Lemon Skunk × Anonymous St.</InfoRiga>
@@ -5580,7 +5291,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       Bruce Banner F.F in dischi Premium
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="bruce-banner-ff-premium" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="GENETICA">
         OG Kush X Strawberry OG
@@ -5740,7 +5451,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       G.M.O
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="gmo" grammi={null} stato="ultime" />
     <p className="mt-2 font-bold text-white">
       Brand: no farm
     </p>
@@ -5861,7 +5572,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       TUNA OG STATIC
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="tuna-og-static" grammi={null} stato="ultime" />
     <p className="mt-1 text-xl font-black uppercase text-yellow-400">
       TUNA OG · TUNA KUSH
     </p>
@@ -5976,7 +5687,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       ALIEN OG PLASMA X1
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="alien-og-plasma-x1" grammi={null} stato="disponibile" />
     <p className="mt-1 text-xl font-black uppercase text-yellow-400">
       ALIEN PLASMA STATIC
     </p>
@@ -6078,7 +5789,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       COOKIES X RUNTZ 2.0
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="cookies-x-runtz" grammi={null} stato="disponibile" />
     <p className="mt-1 text-xl font-black uppercase text-yellow-400">
       PREMIUM STATIC 120ü
     </p>
@@ -6231,7 +5942,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       ORANGE PUNCH FROZEN
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="orange-punch-frozen" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Pablito Farm</InfoRiga>
       <InfoRiga etichetta="FORMATO">Bolle Glassy da 50gr</InfoRiga>
@@ -6309,7 +6020,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       SOUR DIESEL X FORBIDDEN FRUIT
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="sour-diesel-x-forbidden-fruit" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FARM">Pablito Farm</InfoRiga>
       <InfoRiga etichetta="FORMATO">Bolle Glassy da 50gr</InfoRiga>
@@ -6400,7 +6111,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-2xl font-black uppercase text-white">
       LEMON STATIC PREMIUM
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="lemon-static-premium" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Indica 50% — Sativa 50%</InfoRiga>
       <InfoRiga etichetta="GUSTO">Buccia di limone, cedro, sentori di Kush e pino</InfoRiga>
@@ -6508,7 +6219,7 @@ onClick={apriRicercaCatalogo}
         🫐🍌 Blueberry Banana + Ridgeline Lantz 🌿
       </span>
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="cookies-liquid-live-diamonds-dual-tank" grammi={null} stato="disponibile" />
     <div className="mt-6 grid gap-3 sm:grid-cols-2">
       <InfoRiga etichetta="💎 PRODOTTO">
         Liquid Live Diamonds
@@ -6740,7 +6451,7 @@ onClick={apriRicercaCatalogo}
           <h3 className="mt-2 text-3xl font-black uppercase text-white">
             🦧 Gorilla Fondue 🧀
           </h3>
-          <BannerEsaurito stato="disponibile" />
+          <BannerEsaurito prodotto="gorilla-fondue" grammi={null} stato="disponibile" />
           <p className="mt-2 font-bold text-yellow-300">
             🧈 Budder from Rosin 🧈 · Crossed by us
           </p>
@@ -6872,7 +6583,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       WHOLE MELT
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="whole-melt-sugar-spritz" pezzi={null} stato="ultime" />
     <p className="mt-2 text-lg font-black uppercase tracking-wide text-yellow-300">
       Sugar Spritz x Melted Strawberry Banana
     </p>
@@ -7097,7 +6808,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-3 text-3xl font-black uppercase text-white sm:text-4xl">
       HONEY BANANA x ACAI MINT
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="honey-banana-x-acai-mint" grammi={null} stato="ultime" />
     <p className="mt-2 text-lg font-black uppercase tracking-wide text-green-300">
       2G DIAMOND + LIVE
     </p>
@@ -7188,7 +6899,7 @@ onClick={apriRicercaCatalogo}
 >
   WHOLE MELT DUAL CHAMBER
 </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="whole-melt-dual-chamber" grammi={null} stato="disponibile" />
     <p className="mt-2 text-lg font-black uppercase tracking-wide text-yellow-300">
       KEY LIME CAKE x ZAZAYA
     </p>
@@ -7284,7 +6995,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       ROSIN H HOMEMADE 37u
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="rosin-h-homemade-37u" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PRODUZIONE">Rosin prodotto a Milano da noi</InfoRiga>
       <InfoRiga etichetta="PROCESSO">Presse Qnubu, crioterapia e una lunga cura</InfoRiga>
@@ -7364,7 +7075,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       LIVE ROS ETH TROPICANA COOKIES 45u
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="live-ros-eth-tropicana-cookies-45u" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="NOTA">Per quantitativi più grossi, vi preghiamo di ordinare con qualche giorno di anticipo.</InfoRiga>
     </div>
@@ -7466,7 +7177,7 @@ onClick={apriRicercaCatalogo}
       <span aria-hidden="true">🇺🇸</span>
       Importato da Los Angeles, California
     </p>
-    <BannerEsaurito stato="disponibile" />
+    <BannerEsaurito prodotto="zkittlez-the-original-z" grammi={null} stato="disponibile" />
 
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🧬 Genetica">
@@ -7572,7 +7283,7 @@ onClick={apriRicercaCatalogo}
     <h3 id="durban-poison-titolo" className="mt-2 text-3xl font-black uppercase">
       🌿 Durban Poison 🇿🇦
     </h3>
-    <BannerEsaurito stato="disponibile" />
+    <BannerEsaurito prodotto="durban-poison" grammi={null} stato="disponibile" />
 
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🧬 Genetica">
@@ -7759,7 +7470,7 @@ onClick={apriRicercaCatalogo}
           <h3 className="mt-2 text-center text-2xl font-black uppercase text-white sm:text-3xl">
             🍊 TROPSANTO 🍄
           </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="spaliexotics-tropsanto" grammi={null} stato="disponibile" />
           <div
             hidden
             data-tropsanto-promo
@@ -7909,7 +7620,7 @@ onClick={apriRicercaCatalogo}
         🌲🍋 JACK HERER 🍋🌲
       </h3>
     </div>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="cali-ita-jack-herer" grammi={null} stato="disponibile" />
     {promoJackHererAttiva && (
       <div className="mt-4 rounded-2xl border border-green-400 bg-green-950/40 p-4 text-center">
         <p className="text-lg font-black uppercase text-green-400">
@@ -8067,7 +7778,7 @@ onClick={apriRicercaCatalogo}
         🍍🍩PINEAPPLE DONUT 🍩🍍
       </h3>
     </div>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="pineapple-donut" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">
         Sativa 70% - Indica 30%
@@ -8183,7 +7894,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       LEMON CHERRY GELATO 2.0
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="lemon-cherry-gelato" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="GENETICA">Sunset Sherbert x Girls Scout Cookies</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">Ibrida a predominanza Indica</InfoRiga>
@@ -8315,7 +8026,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       #GORILLA GLUE 2 CALISPAIN
     </h3>
-<BannerEsaurito stato="terminato" />
+<BannerEsaurito prodotto="gorilla-glue-2-calispain" grammi={0} stato="terminato" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Indica 70% — Sativa 30%</InfoRiga>
       <InfoRiga etichetta="GUSTO">Diesel, colla, pino, gas</InfoRiga>
@@ -8398,7 +8109,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       TROPICANA COOKIES CALISPAIN
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="tropicana-cookies" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Sativa 70% — Indica 30%</InfoRiga>
       <InfoRiga etichetta="GUSTO">Cedro, biscotti, limone, fiori tropicali</InfoRiga>
@@ -8508,7 +8219,7 @@ onClick={apriRicercaCatalogo}
   <h3 className="mt-2 text-3xl font-black uppercase text-white">
     LEMON GUMP
   </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="lemon-gump" grammi={null} stato="ultime" />
 <div className="mt-6 space-y-3">
       <InfoRiga etichetta="BILANCIAMENTO">Indica 50% — Sativa 50%</InfoRiga>
       <InfoRiga etichetta="GUSTO">Lime, agrumi, pompelmo</InfoRiga>
@@ -8622,7 +8333,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       LAUGHING BUDDHA
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="laughing-buddha" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PROPRIETARIO DEL SEME">Rare Seed</InfoRiga>
       <InfoRiga etichetta="PAESE DI COLTIVAZIONE">Spagna</InfoRiga>
@@ -8821,7 +8532,7 @@ onClick={apriRicercaCatalogo}
       <h3 className="mt-2 text-3xl font-black uppercase text-white">
         &#x1F34C;&#x1F34D; BANANA PUNCH &#x1F94A;
       </h3>
-      <BannerEsaurito stato="disponibile" />
+      <BannerEsaurito prodotto="banana-punch" grammi={null} stato="disponibile" />
 
       <div
         hidden
@@ -8910,7 +8621,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       MOUSSE SUPER BOOF
     </h3>
-  <BannerEsaurito stato="terminato" />
+  <BannerEsaurito prodotto="mousse-super-boof" grammi={0} stato="terminato" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="GENETICA">
         Black Cherry x Tropicana Cookies
@@ -9047,7 +8758,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       FRANCO FULLGAS
     </h3>
-<BannerEsaurito stato="restock" />
+<BannerEsaurito prodotto="franco-fullgas" grammi={null} stato="restock" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="GENETICA">
         Sunset Sherbert x Diagonal Og
@@ -9189,7 +8900,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       GROVE STREET OG
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="grove-street-og" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="FATTORIA">Sconosciuta</InfoRiga>
       <InfoRiga etichetta="BILANCIAMENTO">Indica 60% — Sativa 40%</InfoRiga>
@@ -9296,7 +9007,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       TOBACCO BIO SHELDIA X JOINT
     </h3>
-<BannerEsaurito stato="terminato" />
+<BannerEsaurito prodotto="tobacco-bio-sheldia" grammi={0} stato="terminato" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PROVENIENZA">Albania, Regione dello SHELDIA</InfoRiga>
       <InfoRiga etichetta="DESCRIZIONE">
@@ -9391,7 +9102,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🤴 EL REY 🤴
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="el-rey" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PROVENIENZA">
         🇵🇪 PERÙ
@@ -9518,7 +9229,7 @@ onClick={apriRicercaCatalogo}
       Sweet Pure
     </h3>
 
-    <BannerEsaurito stato="disponibile" />
+    <BannerEsaurito prodotto="sweet-pure" pezzi={null} stato="disponibile" />
 
     {/* VIDEO + FOTO */}
     <div className="mt-6 grid min-w-0 items-start gap-4 md:grid-cols-2">
@@ -9618,7 +9329,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       EGG HUANUCO
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="egg-huanuco" grammi={null} stato="disponibile" />
     {/* BADGE */}
     <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-yellow-300 bg-yellow-400/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-yellow-300 shadow-[0_0_18px_rgba(250,204,21,0.28)]">
       ★ PRODOTTO ESCLUSIVO
@@ -9729,7 +9440,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🇮🇳 K BLU LABEL 🇮🇳
     </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="k-blu-label" grammi={null} stato="disponibile" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="TIPOLOGIA">
         Isomero r
@@ -9853,7 +9564,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       LOGO SODA
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="logo-soda" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="LAVORAZIONE">Doppio lavaggio, foro di areazione, in guaina originale</InfoRiga>
     </div>
@@ -9939,7 +9650,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       DIESEL COLO
     </h3>
-<BannerEsaurito stato="terminato" />
+<BannerEsaurito prodotto="diesel-colo" grammi={0} stato="terminato" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="LAVORAZIONE">Lavaggio Kerosene, Brick da 1kg</InfoRiga>
       <InfoRiga etichetta="DESCRIZIONE">Colombiana classica ad impatto fisico praticamente immediato. No levamisolo, no lido.</InfoRiga>
@@ -10058,7 +9769,7 @@ onClick={apriRicercaCatalogo}
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       BOLIVIAN DOLLAR LOGO
     </h3>
-<BannerEsaurito stato="ultime" />
+<BannerEsaurito prodotto="bolivian-dollar-logo" grammi={null} stato="ultime" />
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="PRODUZIONE">Artigianale a doppio lavaggio</InfoRiga>
       <InfoRiga etichetta="LOGISTICA">Ship via aerea, poca disponibilità</InfoRiga>
@@ -10211,7 +9922,7 @@ onClick={apriRicercaCatalogo}
               <h3 className="mt-4 text-4xl font-black uppercase">
                 Cover LaLinea UltraResistente
               </h3>
-<BannerEsaurito stato="restock" />
+<BannerEsaurito prodotto="cover-lalinea-ultraresistente" pezzi={null} stato="restock" />
               <p className="mt-6 text-lg text-zinc-400">
                 Cover iPhone LaLinea UltraResistente con adattatore MagSafe.
               </p>
@@ -10291,7 +10002,7 @@ onClick={apriRicercaCatalogo}
         <h3 className="mt-4 text-4xl font-black uppercase">
           Portachiavi in resina
         </h3>
-<BannerEsaurito stato="disponibile" />
+<BannerEsaurito prodotto="portachiavi-in-resina" pezzi={null} stato="disponibile" />
         <p className="mt-6 text-lg text-zinc-400">
           In euro: regalo
         </p>
@@ -10348,7 +10059,7 @@ onClick={apriRicercaCatalogo}
       <h3 className="mt-2 text-3xl font-black uppercase">
         CALZE LALINEA
       </h3>
-<BannerEsaurito stato="restock" />
+<BannerEsaurito prodotto="calze-lalinea" pezzi={null} stato="restock" />
       <div className="mt-4 space-y-1">
         <p className="text-xl font-black text-yellow-400">
           300 PUNTI
@@ -10484,6 +10195,12 @@ onClick={apriRicercaCatalogo}
             </span>
           </div>
 
+          {ultimaConferma && !carrello.length && (
+            <p role="status" className="mt-4 rounded-xl border border-green-400/50 p-3 text-green-200">
+              Ordine registrato · <span className="break-all">{ultimaConferma.id}</span>{" "}
+              <a className="font-bold underline" href={ultimaConferma.link}>Apri Telegram</a>
+            </p>
+          )}
           {carrello.length === 0 ? (
             <p className="mt-6 text-zinc-400">
               Il tuo carrello è vuoto.
@@ -10644,7 +10361,6 @@ onChange={(e) => {
   setCodiceLaMilaneseValidato("");
   setCodiceTetrisValidato("");
   setCodiceLaLineaGameValidato("");
-  gameCheckoutRef.current = null;
   setScontoPercentuale(0);
   setMessaggioSconto("");
 }}
@@ -10835,14 +10551,15 @@ onChange={(e) => setDatiCliente((prev) => ({ ...prev, indirizzo: e.target.value 
 
       <button
   type="button"
+  disabled={invioInCorso}
 onClick={(e) => {
   e.preventDefault();
   e.stopPropagation();
-  inviaOrdineTelegram();
+  void confermaOrdine();
 }}
   className="mt-6 w-full bg-yellow-400 px-6 py-4 font-black uppercase tracking-widest text-black"
 >
-  Conferma ordine
+  {invioInCorso ? "Conferma in corso…" : "Conferma ordine"}
 </button>
     </div>
   </div>
