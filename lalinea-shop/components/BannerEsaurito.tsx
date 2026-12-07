@@ -45,7 +45,14 @@ export default function BannerEsaurito({ stato, esaurito = false, prodotto, gram
         </span>
       )}
       {typeof rimasti === "number" && (
-        <p className="mt-1 text-sm font-bold tabular-nums text-yellow-300">
+        <p
+          className="mt-1 text-sm font-bold tabular-nums text-yellow-300"
+          style={{
+            WebkitTextStroke: "2px #16a34a",
+            paintOrder: "stroke fill",
+            textShadow: "none",
+          }}
+        >
           Disponibilità: {rimasti.toLocaleString("it-IT", { maximumFractionDigits: 3 })} {pezzi !== undefined ? "pz" : "g"}
         </p>
       )}
