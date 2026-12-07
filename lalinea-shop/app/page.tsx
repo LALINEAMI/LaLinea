@@ -7177,7 +7177,7 @@ onClick={apriRicercaCatalogo}
       <span aria-hidden="true">🇺🇸</span>
       Importato da Los Angeles, California
     </p>
-    <BannerEsaurito prodotto="zkittlez-the-original-z" grammi={null} stato="disponibile" />
+    <BannerEsaurito prodotto="zkittlez-the-original-z" grammi={2000} stato="disponibile" />
 
     <div className="mt-6 space-y-3">
       <InfoRiga etichetta="🧬 Genetica">
