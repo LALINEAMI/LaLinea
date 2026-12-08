@@ -4,6 +4,18 @@ type Prodotto = { codice: string; nome: string; unita: "g" | "pz" | "digitale";
 
 export const catalogo: Prodotto[] = [
   {
+    codice: "cherry-pie-bufalo-plein",
+    nome: "Cherry Pie · Bufalo Plein",
+    unita: "g",
+    formati: [
+      ["261208005",   5,  35, "Cherry Pie · Bufalo Plein · 5 g"],
+      ["261208010",  10,  75, "Cherry Pie · Bufalo Plein · 10 g"],
+      ["261208025",  25, 170, "Cherry Pie · Bufalo Plein · 25 g"],
+      ["261208050",  50, 250, "Cherry Pie · Bufalo Plein · 50 g"],
+      ["261208100", 100, 380, "Cherry Pie · Bufalo Plein · 100 g"],
+    ],
+  },
+  {
     codice: "nerds-candy-120u", nome: "🍬🍇🍓 NERDS CANDY 120u Premium (NERDZ) 🇺🇸", unita: "g",
     formati: [
       ["1204120005", 5, 40, "NERDS CANDY 120u Premium 5 g"],

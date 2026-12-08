@@ -47,7 +47,9 @@ export function preparaCarrello(input: unknown) {
   const visti = new Set<string>();
   const righe = input.map(riga => {
     const id = String(riga?.id);
-    const f = formati.get(id);
+    const formato = formati.get(id);
+    const inPromo = id === "261208010" && Date.now() < Date.parse("2026-12-14T00:00:00+01:00");
+    const f = formato && inPromo ? { ...formato, prezzo: 65 } : formato;
     const quantita = riga?.quantita;
     if (!f || visti.has(id) || !Number.isSafeInteger(quantita) || quantita <= 0 || quantita > 10000) {
       throw new ErroreOrdine("Formato o quantità non disponibili. Aggiorna il carrello.");

@@ -3791,6 +3791,111 @@ onClick={apriRicercaCatalogo}
     ))}
   </div>
 </div>
+{/* PREMIUM FILTRED — CHERRY PIE BY BUFALO PLEIN */}
+{(() => {
+  const idBase = 261_208_000;
+  const finePromo = Date.parse("2026-12-14T00:00:00+01:00");
+  const prezzo10g = Date.now() < finePromo ? 65 : 75;
+
+  return (
+    <>
+      {categoriaAttiva === "Premium Filtred" && (
+        <div
+          id="cherry-pie-bufalo-plein"
+          className="mt-10 scroll-mt-24 rounded-3xl border border-yellow-300/70 bg-black/85 p-4 shadow-[0_0_28px_rgba(250,204,21,0.16)] sm:p-5"
+        >
+          <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">Premium Filtred · Selezione semi CBD</p>
+          <h3 className="mt-2 text-3xl font-black uppercase text-white">🍒🥧 Cherry Pie 🇺🇸</h3>
+          <p className="mt-1 font-bold text-yellow-300">By Bufalo Plein</p>
+          <BannerEsaurito prodotto="cherry-pie-bufalo-plein" grammi={5000} stato="disponibile" />
+
+          <div className="mt-6 space-y-3">
+            <InfoRiga etichetta="🕸️ Setacci">160 / 120 / 90 µm · Bolle 100% Glassy</InfoRiga>
+            <InfoRiga etichetta="🧬 Genetica">Granddaddy Purple × Durban Poison</InfoRiga>
+            <InfoRiga etichetta="🧑‍🌾 Proprietario">Pieguy / Cookie Fam (Bay Area)</InfoRiga>
+            <InfoRiga etichetta="🍽️ Gusto">Torta dolce alla ciliegia e frutti di bosco, con note acidule, terrose e un finale speziato.</InfoRiga>
+            <InfoRiga etichetta="🛌 Bilanciamento">Ibrido a dominanza Indica (80% Indica / 20% Sativa).</InfoRiga>
+            <InfoRiga etichetta="🫠 Effetti riportati">Euforia rapida, buonumore e chiarezza mentale, seguiti da un profondo rilassamento corporeo calmante e piacevole.</InfoRiga>
+            <InfoRiga etichetta="🧃 Terpeni dominanti">Mircene, Beta-Cariofillene e Limonene, con note di Pinene.</InfoRiga>
+          </div>
+
+          {/* VIDEO + FOTO */}
+          <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
+            <video src="/products/premium-filtred/buf1.mp4" poster="/products/premium-filtred/buf2.jpg"
+              aria-label="Video di Cherry Pie di Bufalo Plein" autoPlay muted loop playsInline controls preload="metadata"
+              className="aspect-video w-full rounded-2xl border border-yellow-300/40 bg-black object-contain" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {[2, 3, 4, 5, 6, 7].map(n => (
+                <img key={n} src={`/products/premium-filtred/buf${n}.jpg`}
+                  alt={`Cherry Pie di Bufalo Plein, foto ${n - 1} di 6`} loading="lazy" decoding="async"
+                  className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover" />
+              ))}
+            </div>
+          </div>
+
+          {/* QUANTITÀ */}
+          <p className="mb-3 mt-6 font-bold uppercase text-white">Seleziona quantità</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              { grammi: 5, prezzo: 35 },
+              { grammi: 10, prezzo: prezzo10g },
+              { grammi: 25, prezzo: 170 },
+              { grammi: 50, prezzo: 250 },
+              { grammi: 100, prezzo: 380 },
+            ].map(({ grammi, prezzo }) => {
+              const id = idBase + grammi;
+              return (
+                <button key={id} type="button"
+                  aria-label={`Aggiungi Cherry Pie ${grammi} g al carrello per ${prezzo} €`}
+                  onClick={() => {
+                    if (grammi === 10 && prezzo === 65 && Date.now() >= finePromo) {
+                      window.alert("La promo è terminata. Il formato da 10 g ora costa 75 €.");
+                      return;
+                    }
+                    setCarrello(righe => {
+                      if (righe.some(r => r.id === id)) {
+                        return righe.map(r => r.id === id ? { ...r, prezzo, quantita: r.quantita + 1 } : r);
+                      }
+                      return [...righe, { id, nome: `Cherry Pie · Bufalo Plein · ${grammi} g`, prezzo, quantita: 1 }];
+                    });
+                  }}
+                  className="rounded-xl border border-yellow-300 bg-zinc-950 px-3 py-4 text-center hover:border-green-400">
+                  <span className="block text-xl font-black text-white">{grammi} g</span>
+                  <span className="lalinea-price-neon mt-2 block text-xl font-black">{prezzo} €</span>
+                  {grammi === 10 && prezzo === 65 && (
+                    <span className="mt-1 block text-xs font-bold text-yellow-300"><del>75 €</del> · Promo fino a domenica 13/12</span>
+                  )}
+                  <span className="mt-2 block text-xs font-black uppercase text-white">Aggiungi al carrello</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Alla scadenza aggiorna anche i 10 g già presenti nel carrello. */}
+      <span hidden ref={nodo => {
+        if (!nodo) return;
+        const nelCarrello = carrello.some(riga => riga.id === idBase + 10 && riga.prezzo === 65);
+        if (!nelCarrello && (categoriaAttiva !== "Premium Filtred" || prezzo10g === 75)) return;
+
+        function aggiorna() {
+          if (Date.now() < finePromo) return;
+          setCarrello(righe => righe.map(riga =>
+            riga.id === idBase + 10 && riga.prezzo === 65 ? { ...riga, prezzo: 75 } : riga
+          ));
+        }
+
+        const timer = window.setTimeout(aggiorna, Math.max(0, finePromo - Date.now()));
+        document.addEventListener("visibilitychange", aggiorna);
+        return () => {
+          window.clearTimeout(timer);
+          document.removeEventListener("visibilitychange", aggiorna);
+        };
+      }} />
+    </>
+  );
+})()}
 {/* PREMIUM FILTRED — NERDS CANDY 120u PREMIUM */}
 {categoriaAttiva === "Premium Filtred" && (
   <div
@@ -4377,7 +4482,7 @@ onClick={apriRicercaCatalogo}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="metadata" 
         className="aspect-video w-full flex-shrink-0 rounded-2xl border border-yellow-300/35 bg-black object-cover sm:w-2/5"
       />
 
