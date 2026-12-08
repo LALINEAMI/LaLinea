@@ -3804,7 +3804,7 @@ onClick={apriRicercaCatalogo}
           id="cherry-pie-bufalo-plein"
           className="mt-10 scroll-mt-24 rounded-3xl border border-yellow-300/70 bg-black/85 p-4 shadow-[0_0_28px_rgba(250,204,21,0.16)] sm:p-5"
         >
-          <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">Premium Filtred · Selezione semi CBD</p>
+          <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">Premium Filtred · Selezione premium</p>
           <h3 className="mt-2 text-3xl font-black uppercase text-white">🍒🥧 Cherry Pie 🇺🇸</h3>
           <p className="mt-1 font-bold text-yellow-300">By Bufalo Plein</p>
           <BannerEsaurito prodotto="cherry-pie-bufalo-plein" grammi={5000} stato="disponibile" />
