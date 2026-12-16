@@ -1,0 +1,20 @@
+diff --git a/lalinea-shop/components/BannerEsaurito.tsx b/lalinea-shop/components/BannerEsaurito.tsx
+index bb16761..f1c326d 100644
+--- a/lalinea-shop/components/BannerEsaurito.tsx
++++ b/lalinea-shop/components/BannerEsaurito.tsx
+@@ -45,7 +45,14 @@ export default function BannerEsaurito({ stato, esaurito = false, prodotto, gram
+         </span>
+       )}
+       {typeof rimasti === "number" && (
+-        <p className="mt-1 text-sm font-bold tabular-nums text-yellow-300">
++        <p
++          className="mt-1 text-sm font-bold tabular-nums text-yellow-300"
++          style={{
++            WebkitTextStroke: "2px #16a34a",
++            paintOrder: "stroke fill",
++            textShadow: "none",
++          }}
++        >
+           Disponibilità: {rimasti.toLocaleString("it-IT", { maximumFractionDigits: 3 })} {pezzi !== undefined ? "pz" : "g"}
+         </p>
+       )}

@@ -480,3 +480,7 @@ body > * {
     font-size: 12px;
   }
 }
+dialog[aria-label="Menu LaLinea" i] a[href="/vip"] {
+  outline: 2px solid #FFD700;
+  outline-offset: 2px;
+}
