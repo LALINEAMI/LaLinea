@@ -481,6 +481,11 @@ body > * {
   }
 }
 dialog[aria-label="Menu LaLinea" i] a[href="/vip"] {
-  outline: 2px solid #FFD700;
-  outline-offset: 2px;
+  background: #008A42 !important;
+  color: #FFFFFF !important;
+  font-weight: 400 !important;
+  -webkit-text-fill-color: #FFFFFF;
+  -webkit-text-stroke: 1.5px #FFD700;
+  paint-order: stroke fill;
+  text-shadow: none !important;
 }
