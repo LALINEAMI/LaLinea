@@ -3936,7 +3936,7 @@ onClick={apriRicercaCatalogo}
       🇲🇦 Filtred 90U 🇲🇦 · By Zaza Farm
     </p>
     <p className="mt-1 text-sm font-bold text-zinc-200">
-      Estratto di CBD filtrato a 90 µm
+      filtrato a 90 µm
     </p>
 
     <div className="mt-6 space-y-3">
