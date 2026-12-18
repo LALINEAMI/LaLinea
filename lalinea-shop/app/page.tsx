@@ -842,6 +842,30 @@ const VPN_SECURITY_ROUTES = [
 ] as const;
 
 export default function Home() {
+  // Inserire subito dopo la graffa di apertura di export default function Home() {
+const finePromoGelato33 = Date.parse("2026-12-26T00:00:00+01:00");
+const [promoGelato33, setPromoGelato33] = useState(false);
+
+useEffect(() => {
+  let timer: number | undefined;
+  const aggiorna = () => {
+    window.clearTimeout(timer);
+    const residuo = finePromoGelato33 - Date.now();
+    setPromoGelato33(residuo > 0);
+    if (residuo > 0) {
+      timer = window.setTimeout(aggiorna, Math.min(residuo, 86_400_000));
+    }
+  };
+
+  aggiorna();
+  window.addEventListener("pageshow", aggiorna);
+  document.addEventListener("visibilitychange", aggiorna);
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("pageshow", aggiorna);
+    document.removeEventListener("visibilitychange", aggiorna);
+  };
+}, [finePromoGelato33]);
   const scadenzaPromoJackHerer = Date.parse(
   "2026-11-18bT00:02:00+01:00"
 );
@@ -3896,6 +3920,146 @@ onClick={apriRicercaCatalogo}
     </>
   );
 })()}
+{/* PREMIUM FILTRED — GELATO #33 (LARRY BIRD) · ZAZA FARM */}
+{categoriaAttiva === "Premium Filtred" && (
+  <div
+    id="gelato-33-larry-bird-90u"
+    className="mt-10 rounded-3xl border border-yellow-300/70 bg-black/85 p-4 shadow-[0_0_28px_rgba(250,204,21,0.16)] sm:p-5"
+  >
+    <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">
+      Premium Filtred
+    </p>
+    <h3 className="mt-2 text-3xl font-black uppercase text-white">
+      🍨🍊🌲 Gelato #33 (Larry Bird) 🇺🇸
+    </h3>
+    <p className="mt-2 text-lg font-black text-yellow-300">
+      🇲🇦 Filtred 90U 🇲🇦 · By Zaza Farm
+    </p>
+    <p className="mt-1 text-sm font-bold text-zinc-200">
+      Estratto di CBD filtrato a 90 µm
+    </p>
+
+    <div className="mt-6 space-y-3">
+      <InfoRiga etichetta="🧬 GENETICA">
+        Sunset Sherbet × Thin Mint Girl Scout Cookies (fenotipo #33)
+      </InfoRiga>
+      <InfoRiga etichetta="🧑‍🌾 PROPRIETARIO">
+        Sherbinskis (Cookie Fam Genetics)
+      </InfoRiga>
+      <InfoRiga etichetta="🍽️ GUSTO">
+        Sorbetto dolce agli agrumi, arancia, frutti di bosco e crema alla
+        vaniglia, con note fresche di pino e menta.
+      </InfoRiga>
+      <InfoRiga etichetta="🛌/🕺 BILANCIAMENTO">
+        Ibrido bilanciato (50% Indica / 50% Sativa)
+      </InfoRiga>
+      <InfoRiga etichetta="🫠 EFFETTI DESCRITTI">
+        La descrizione della genetica riporta una spinta mentale frizzante,
+        euforia creativa e socievolezza, con rilassamento corporeo e mente
+        lucida e attiva. Questi effetti non sono garantiti per l’estratto.
+      </InfoRiga>
+      <InfoRiga etichetta="🧃 TERPENI DOMINANTI">
+        Limonene, beta-cariofillene e linalolo, con note di umulene.
+      </InfoRiga>
+    </div>
+
+    <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start">
+      <video
+        src="/products/premium-filtred/lat1.mp4"
+        poster="/products/premium-filtred/lat2.jpg"
+        aria-label="Gelato #33 Larry Bird, video del prodotto"
+        autoPlay
+        muted
+        loop
+        playsInline
+        controls
+        preload="metadata"
+        className="aspect-video w-full flex-shrink-0 rounded-2xl border border-yellow-300/50 bg-black object-contain sm:aspect-square sm:w-1/3"
+      />
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 md:grid-cols-4">
+        {[2, 3, 4, 5].map((n) => (
+          <img
+            key={n}
+            src={`/products/premium-filtred/lat${n}.jpg`}
+            alt={`Gelato #33 Larry Bird · foto ${n - 1} di 4`}
+            loading="lazy"
+            decoding="async"
+            className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover"
+          />
+        ))}
+      </div>
+    </div>
+
+    {promoGelato33 && (
+      <div className="mt-6 rounded-2xl border border-red-400/80 bg-red-950/60 p-4 text-center">
+        <p className="text-lg font-black uppercase text-yellow-300">
+          🚀 Promo Christmas 🚀
+        </p>
+        <p className="mt-1 text-sm font-bold text-white">
+          Valida fino al 25 dicembre 2026 compreso sui formati da 17,5 g e 35 g.
+        </p>
+      </div>
+    )}
+
+    <p className="mb-3 mt-6 font-bold uppercase text-white">Seleziona quantità</p>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {[
+        { id: 339000050, grammi: "5G",    prezzo: 35,   promo: false },
+        { id: 339000100, grammi: "10G",   prezzo: 65,   promo: false },
+        { id: 339000175, grammi: "17.5G", prezzo: 110,  promo: true },
+        { id: 339000250, grammi: "25G",   prezzo: 150,  promo: false },
+        { id: 339000350, grammi: "35G",   prezzo: 200,  promo: true },
+        { id: 339000500, grammi: "50G",   prezzo: 220,  promo: false },
+        { id: 339001000, grammi: "100G",  prezzo: 400,  promo: false },
+        { id: 339005000, grammi: "500G",  prezzo: 1900, promo: false },
+        { id: 339010000, grammi: "1K",    prezzo: 2900, promo: false },
+      ].filter((opzione) => !opzione.promo || promoGelato33)
+       .map(({ id, grammi, prezzo, promo }) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => {
+            if (promo && Date.now() >= finePromoGelato33) {
+              setPromoGelato33(false);
+              return;
+            }
+
+            setCarrello((prev) => {
+              if (prev.some((item) => item.id === id)) {
+                return prev.map((item) =>
+                  item.id === id ? { ...item, quantita: item.quantita + 1 } : item
+                );
+              }
+              return [
+                ...prev,
+                { id, nome: `Gelato #33 (Larry Bird) 90U ${grammi}`, prezzo, quantita: 1 },
+              ];
+            });
+          }}
+          className={`rounded-xl border px-2 py-4 text-center shadow-[0_0_14px_rgba(250,204,21,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300 ${
+            promo ? "border-red-400 bg-red-950/60" : "border-yellow-300 bg-zinc-950"
+          }`}
+        >
+          {promo && (
+            <span className="mb-1 block text-xs font-black uppercase text-yellow-300">
+              Promo Christmas
+            </span>
+          )}
+          <span className="block text-xl font-black text-white">
+            {grammi === "1K" ? "1 kg" : grammi.replace(".", ",").replace("G", " g")}
+          </span>
+          <span className="lalinea-price-neon mt-3 block text-xl font-black">
+            {prezzo} €
+          </span>
+          <span className="mt-2 block text-xs font-black uppercase text-white">
+            Aggiungi al carrello
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+
 {/* PREMIUM FILTRED — NERDS CANDY 120u PREMIUM */}
 {categoriaAttiva === "Premium Filtred" && (
   <div
