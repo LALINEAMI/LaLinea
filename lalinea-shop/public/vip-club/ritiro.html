@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060e21">
+  <meta name="referrer" content="same-origin">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Ritiro gadget · MY LINEA</title>
+  <link rel="icon" href="logo-LaLinea.webp">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ritiro.css">
+  <script defer src="ritiro.js"></script>
+</head>
+<body>
+  <main class="handover">
+    <header>
+      <div>
+        <div class="clubmark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5.5 7.7 10 12 3l4.3 7 5.7-4.5-2.2 11H4.2ZM4.5 18.5h15v2h-15Z"/></svg>
+          MY LINEA
+        </div>
+        <h1>Ritiro gadget</h1>
+      </div>
+      <img src="logo-LaLinea.webp" alt="LaLinea" width="620" height="597">
+    </header>
+
+    <noscript>Attiva JavaScript per verificare il ritiro.</noscript>
+    <section id="entry" hidden>
+      <h2>Verifica il codice</h2>
+      <p>Il cliente ha già riscattato il premio. Chiedigli di aprire «I miei riscatti» nella mini app.</p>
+      <form id="lookup" autocomplete="off" novalidate>
+        <label for="key">Chiave di consegna</label>
+        <input id="key" type="password" placeholder="Chiave riservata allo staff" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" required enterkeyhint="next">
+        <label for="code">Codice di ritiro del cliente</label>
+        <input id="code" type="text" placeholder="RIT-…" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" required enterkeyhint="go">
+        <button id="inspect" type="submit" class="yellow full">Verifica codice</button>
+      </form>
+      <small>La verifica non registra la consegna.</small>
+    </section>
+
+    <section id="review" hidden>
+      <div id="product" class="panel">
+        <img id="photo" width="620" height="413" alt="">
+        <div><small>Premio riscattato</small><strong id="name"></strong></div>
+      </div>
+      <h2 id="state" tabindex="-1"></h2>
+      <p id="description"></p>
+      <button id="pickup" type="button" class="yellow full" hidden>Conferma consegna</button>
+      <button id="clear" type="button" class="ghost full">Nuova verifica</button>
+    </section>
+    <p id="message" role="alert"></p>
+  </main>
+</body>
+</html>

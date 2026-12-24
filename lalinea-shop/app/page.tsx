@@ -3815,28 +3815,29 @@ onClick={apriRicercaCatalogo}
     ))}
   </div>
 </div>
-{/* 4 PROPHETS 90U */}
-<div id="four-prophets-90u" className="mt-10">
-  <div className="rounded-3xl border border-yellow-300/70 bg-black/85 p-4 shadow-[0_0_28px_rgba(250,204,21,0.16)] sm:p-5">
+{/* PREMIUM FILTRED — 4 PROPHETS 90U */}
+{categoriaAttiva === "Premium Filtred" && (
+  <div
+    id="four-prophets-90u"
+    className="mt-10 scroll-mt-24 rounded-3xl border border-yellow-300/70 bg-black/85 p-4 shadow-[0_0_28px_rgba(250,204,21,0.16)] sm:p-5"
+  >
     <p className="text-sm font-bold uppercase tracking-[0.3em] text-yellow-400">
       Premium Filtred
     </p>
-
     <h3 className="mt-2 text-3xl font-black uppercase text-white">
       🍇⛽🍪 4 PROPHETS 🇺🇸
     </h3>
-    <p className="mt-2 text-sm font-bold uppercase text-yellow-300">
+    <p className="mt-1 font-bold text-yellow-300">
       🇲🇦 Filtred 90u 🇲🇦 · By Zaza Farm
     </p>
-
     <BannerEsaurito prodotto="four-prophets-90u" grammi={1500} stato="disponibile" />
 
     <div className="mt-6 space-y-3">
-      <InfoRiga etichetta="GUSTO">
+      <InfoRiga etichetta="🍽️ Gusto">
         Frutta dolce, uva matura e biscotto, con note terrose, pepe nero
         e un retrogusto pungente di gasolio (diesel).
       </InfoRiga>
-      <InfoRiga etichetta="BILANCIAMENTO DEL SEME">
+      <InfoRiga etichetta="🛌/🕺 Bilanciamento del seme">
         70% Indica — 30% Sativa
       </InfoRiga>
     </div>
@@ -3845,138 +3846,77 @@ onClick={apriRicercaCatalogo}
     <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start">
       <video
         src="/products/premium-filtred/4.8.mp4"
+        poster="/products/premium-filtred/4.2.jpg"
+        aria-label="Video di 4 Prophets 90u"
         autoPlay
         muted
         loop
         playsInline
-        className="aspect-video w-full flex-shrink-0 rounded-2xl border border-yellow-300/50 object-cover shadow-[0_0_18px_rgba(250,204,21,0.16)] sm:aspect-square sm:w-1/4"
+        controls
         preload="metadata"
+        className="aspect-video w-full flex-shrink-0 rounded-2xl border border-yellow-300/50 bg-black object-contain sm:aspect-square sm:w-1/3"
       />
-
-      <div className="flex-1 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <img
-          src="/products/premium-filtred/4.2.jpg"
-          alt="4 Prophets 90u · Foto 1"
-          className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover shadow-[0_0_12px_rgba(250,204,21,0.10)]"
-          loading="lazy"
-          decoding="async"
-        />
-
-        <img
-          src="/products/premium-filtred/4.3.jpg"
-          alt="4 Prophets 90u · Foto 2"
-          className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover shadow-[0_0_12px_rgba(250,204,21,0.10)]"
-          loading="lazy"
-          decoding="async"
-        />
-
-        <img
-          src="/products/premium-filtred/4.4.jpg"
-          alt="4 Prophets 90u · Foto 3"
-          className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover shadow-[0_0_12px_rgba(250,204,21,0.10)]"
-          loading="lazy"
-          decoding="async"
-        />
-
-        <img
-          src="/products/premium-filtred/4.5.jpg"
-          alt="4 Prophets 90u · Foto 4"
-          className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover shadow-[0_0_12px_rgba(250,204,21,0.10)]"
-          loading="lazy"
-          decoding="async"
-        />
-
-        <img
-          src="/products/premium-filtred/4.6.jpg"
-          alt="4 Prophets 90u · Foto 5"
-          className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover shadow-[0_0_12px_rgba(250,204,21,0.10)]"
-          loading="lazy"
-          decoding="async"
-        />
-
-        <img
-          src="/products/premium-filtred/4.7.jpg"
-          alt="4 Prophets 90u · Foto 6"
-          className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover shadow-[0_0_12px_rgba(250,204,21,0.10)]"
-          loading="lazy"
-          decoding="async"
-        />
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 md:grid-cols-3">
+        {[2, 3, 4, 5, 6, 7].map((n) => (
+          <img
+            key={n}
+            src={`/products/premium-filtred/4.${n}.jpg`}
+            alt={`4 Prophets 90u · Foto ${n - 1} di 6`}
+            loading="lazy"
+            decoding="async"
+            className="aspect-square w-full rounded-xl border border-yellow-300/35 object-cover"
+          />
+        ))}
       </div>
     </div>
 
     {/* QUANTITÀ */}
-    <div className="mt-6">
-      <p className="mb-3 font-bold uppercase text-white">
-        Seleziona quantità
-      </p>
+    <p className="mb-3 mt-6 font-bold uppercase text-white">Seleziona quantità</p>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {[
+        { grammi: 5,    prezzo: 30 },
+        { grammi: 10,   prezzo: 70 },
+        { grammi: 17,   prezzo: 100, promo: "Promo fino al 31/12" },
+        { grammi: 25,   prezzo: 160 },
+        { grammi: 50,   prezzo: 280 },
+        { grammi: 100,  prezzo: 470 },
+        { grammi: 500,  prezzo: 1600 },
+        { grammi: 1000, prezzo: 3000 },
+        { grammi: 1500, prezzo: 4400 },
+      ].map(({ grammi, prezzo, promo }) => {
+        const id = 4_090_000_000 + grammi;
+        const formato = grammi >= 1000 ? `${String(grammi / 1000).replace(".", ",")} kg` : `${grammi} g`;
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[
-          { grammi: "5G", prezzo: 30 },
-          { grammi: "10G", prezzo: 70 },
-          { grammi: "17G", prezzo: 100, promo: "Promo fino al 31/12" },
-          { grammi: "25G", prezzo: 160 },
-          { grammi: "50G", prezzo: 280 },
-          { grammi: "100G", prezzo: 470 },
-          { grammi: "500G", prezzo: 1600 },
-          { grammi: "1K", prezzo: 3000 },
-          { grammi: "1.5K", prezzo: 4400 },
-        ].map((opzione) => (
+        return (
           <button
-            key={opzione.grammi}
+            key={id}
             type="button"
+            aria-label={`Aggiungi 4 PROPHETS 90u ${formato} al carrello per ${prezzo} €`}
             onClick={() => {
-              const id = `four-prophets-90u-${opzione.grammi}`;
-
-              setCarrello((prev) => {
-                const esistente = prev.find(
-                  (item) => String(item.id) === id
-                );
-
-                if (esistente) {
-                  return prev.map((item) =>
-                    String(item.id) === id
-                      ? {
-                          ...item,
-                          quantita: item.quantita + 1,
-                        }
-                      : item
+              setCarrello((righe) => {
+                if (righe.some((riga) => riga.id === id)) {
+                  return righe.map((riga) =>
+                    riga.id === id ? { ...riga, quantita: riga.quantita + 1 } : riga
                   );
                 }
-
-                return [
-                  ...prev,
-                  {
-                    id: id as any,
-                    nome: `4 PROPHETS 90u ${opzione.grammi}`,
-                    prezzo: opzione.prezzo,
-                    quantita: 1,
-                  },
-                ];
+                return [...righe, { id, nome: `4 PROPHETS 90u · ${formato}`, prezzo, quantita: 1 }];
               });
             }}
-            className="rounded-xl border border-yellow-300 bg-zinc-950 px-4 py-4 text-center shadow-[0_0_14px_rgba(250,204,21,0.16)]"
+            className="rounded-xl border border-yellow-300 bg-zinc-950 px-4 py-4 text-center hover:border-green-400 focus-visible:ring-2 focus-visible:ring-green-400"
           >
-            <p className="text-xl font-black text-white">
-              {opzione.grammi}
-            </p>
-
-            {"promo" in opzione && typeof opzione.promo === "string" && (
-              <p className="mt-2 text-xs font-black uppercase text-yellow-300">
-                {opzione.promo}
-              </p>
+            <span className="block text-xl font-black text-white">{formato}</span>
+            {promo && (
+              <span className="mt-1 block text-xs font-bold text-yellow-300">{promo}</span>
             )}
-
-            <p className="mt-3 text-xl font-black lalinea-price-neon">
-              {opzione.prezzo} €
-            </p>
-
-            <p className="mt-2 text-xs font-black uppercase text-white">
+            <span className="lalinea-price-neon mt-3 block text-xl font-black">
+              {prezzo.toLocaleString("it-IT")}&nbsp;&euro;
+            </span>
+            <span className="mt-2 block text-xs font-black uppercase text-white">
               Aggiungi al carrello
-            </p>
+            </span>
           </button>
-        ))}
-      </div>
+        );
+      })}
     </div>
 
     <p className="mt-4 text-sm font-bold uppercase text-zinc-400">
@@ -3984,7 +3924,7 @@ onClick={apriRicercaCatalogo}
       troverete tutte le info.
     </p>
   </div>
-</div>
+)}
 
 {/* PREMIUM FILTRED — CHERRY PIE BY BUFALO PLEIN */}
 {(() => {

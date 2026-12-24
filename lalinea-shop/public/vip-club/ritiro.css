@@ -1,0 +1,56 @@
+.handover {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + clamp(16px,5vh,52px)) var(--edge) calc(env(safe-area-inset-bottom) + 32px);
+}
+.handover header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5.6% 6%;
+  gap: 8px;
+  border-radius: var(--round);
+  background: radial-gradient(ellipse at 87% 8%,#4287ef,transparent 58%),linear-gradient(135deg,#164db8,#072263);
+  box-shadow: inset 0 0 0 1px #a8cfff52,0 12px 30px #01081733;
+}
+.handover header img {width: 28%;height: auto;filter: drop-shadow(0 5px 7px #03154766)}
+.handover h1 {margin-top: 8px;font-size: clamp(24px,7vw,34px)}
+.handover section {margin: clamp(21px,4vh,36px) 2% 0}
+.handover h2 {outline: none}
+.handover p {margin-top: 8px;font-size: 15px}
+.handover label {margin: 19px 0 6px;font-weight: 850}
+.handover input {
+  width: 100%;
+  margin: 0;
+  min-height: 52px;
+  padding: 13px 15px;
+  background: var(--box);
+  border-color: #9dc3ff55;
+  font-size: 16px;
+  letter-spacing: normal;
+}
+.handover input::placeholder {color: var(--muted)}
+.handover button {min-height: 51px}
+.handover button:disabled {opacity: .68;cursor: wait}
+.handover .yellow {margin-top: 24px}
+#entry small {text-align: center;margin-top: 14px}
+#product {
+  display: flex;
+  align-items: center;
+  gap: 3%;
+  padding: 13px 14px 13px 6px;
+  margin-bottom: 24px;
+  background: radial-gradient(circle at 16% 26%,#264a88,transparent 58%),var(--box);
+}
+#photo {width: 40%;height: auto}
+#product small {color: #c3d5f1}
+#name {display: block;margin-top: 5px;font: 570 clamp(18px,5.1vw,22px)/1.18 var(--face)}
+#message:not(:empty) {margin: 16px 2%;color: #ffceb1}
+#review[data-result="done"] h2 {color: #91ebc0}
+#review[data-result="used"] h2 {color: var(--yellow)}
+@media (max-height: 660px) {
+  .handover {padding-top: calc(12px + env(safe-area-inset-top))}
+  .handover header {padding-block: 12px}
+  .handover header img {width: 23%}
+  .handover section {margin-top: 18px}
+}
